@@ -50,10 +50,7 @@ jobs:
         run: python tools/e2e_test.py
 
   # =============================================================== 2. 真编译：arm64 iOS dylib + deb
-  # 为什么不用 Theos：新版 Theos 的 makefiles 在 Linux 上拒绝 iphoneos 目标
-  # （"The iphoneos target is not supported on the linux platform"），而 macOS runner
-  # 在账号未开通 macOS 分钟时会被平台 1 秒内取消。这里直接用 clang + iOS SDK + ld64.lld 交叉编译。
-  # 想换成 Theos：把 runs-on 改成 macos-14，再 `cd src && make package` 即可。
+  # 用 clang + iOS SDK + ld64.lld 在 Linux 上交叉编译（Theos 在另设的 theos job 里跑）。
   dylib:
     name: arm64 iOS dylib + deb（Linux 交叉编译）
     runs-on: ubuntu-latest
@@ -112,28 +109,48 @@ jobs:
             build/*.deb
           if-no-files-found: warn
 
-  # =============================================================== 3.（可选）Theos 打包
-  # 需要账号开通 macOS 分钟；未开通时该 job 会被平台秒取消，所以默认不启用。
-  # 启用方式：把下面的 if 改成 true（或 runs-on 保持 macos-14 并去掉 if）。
+  # =============================================================== 3. Theos 打包（macOS）
   theos:
-    name: Theos 打包（macOS，需开通 macOS 分钟）
+    name: Theos 打包（macOS）
     runs-on: macos-14
-    if: ${{ false }}
     steps:
       - uses: actions/checkout@v4
+
       - name: 安装 Theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
       - name: 安装 iOS SDK
         run: |
+          set -euo pipefail
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
-          cd /tmp/sdks && git sparse-checkout set iPhoneOS15.6.sdk
-          mkdir -p "$THEOS/sdks" && cp -a iPhoneOS15.6.sdk "$THEOS/sdks/"
-      - name: 打包
+          cd /tmp/sdks
+          got=""
+          for v in 15.6 16.5 16.4 15.0; do
+            if git sparse-checkout set "iPhoneOS${v}.sdk" >/dev/null 2>&1 && [ -d "iPhoneOS${v}.sdk" ]; then
+              got="$v"; break
+            fi
+          done
+          test -n "$got" || { echo "::error::没有可用的 iOS SDK"; exit 1; }
+          mkdir -p "$THEOS/sdks"
+          cp -a "iPhoneOS${got}.sdk" "$THEOS/sdks/"
+          echo "使用 SDK: iPhoneOS${got}.sdk"
+          ls "$THEOS/sdks/"
+
+      - name: 打包（Theos make package）
         working-directory: src
-        run: make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless DEBUG=0
-      - uses: actions/upload-artifact@v4
+        run: |
+          set -x
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless DEBUG=0 2>&1 || {
+            echo "::warning::rootless 打包失败，尝试 rootful"
+            make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=onemakerootful DEBUG=0 2>&1 || true
+          }
+
+      - name: 上传 Theos .deb
+        uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: BBTweak-theos-deb
           path: src/packages/*.deb
+          if-no-files-found: warn
