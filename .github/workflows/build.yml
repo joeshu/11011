@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   # =============================================================== 1. 逻辑与静态检查（不依赖 Apple SDK）
   checks:

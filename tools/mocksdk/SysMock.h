@@ -49,9 +49,8 @@ pid_t getpid(void);
 unsigned int sleep(unsigned int seconds);
 int unlink(const char *path);
 
-// ---- Apple libc 扩展（Linux/Windows 上没有，Apple stdlib.h 里有）----
-uint32_t arc4random(void);
-uint32_t arc4random_uniform(uint32_t upper_bound);
+// arc4random 族不在这里声明：glibc / Apple 的 <stdlib.h> 自带，
+// 只有 Windows(mingw) 缺，统一由 mocksdk/stdlib.h 补（见该文件）。
 
 // ---- libkern/OSCacheControl ----
 void sys_icache_invalidate(void *start, size_t len);

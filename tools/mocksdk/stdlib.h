@@ -1,10 +1,9 @@
-// stdlib.h —— 覆写系统头，补上 Apple libc 独有的 arc4random 族
-// 用 include_next 继续找系统真正的 stdlib.h（clang 支持 #include_next）。
+// stdlib.h —— Windows(mingw) 缺 arc4random 族，这里补上；Linux/Apple 自带，直接透传
 #pragma once
 #include_next <stdlib.h>
 
+#if defined(_WIN32)
 #include <stdint.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -14,3 +13,4 @@ void     arc4random_buf(void *buf, size_t nbytes);
 #ifdef __cplusplus
 }
 #endif
+#endif  // _WIN32
