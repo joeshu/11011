@@ -11,7 +11,7 @@
 #   _OBJCFLAGS  → .m/.mm（Logos 生成的 .mm 也算这里）
 
 ARCHS = arm64
-TARGET = iphoneos:15.0
+TARGET = iphoneos:15.6
 INSTALL_TARGET_PROCESSES = SpringBoard
 
 include $(THEOS)/makefiles/common.mk

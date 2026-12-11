@@ -132,32 +132,38 @@ jobs:
       - name: Patch Theos：解除 Linux 上 iphoneos 平台限制
         run: |
           set -euo pipefail
-          # 错误在 common.mk:180，真正的检查是：
-          #   ifneq ($(_THEOS_PLATFORM_IS_DARWIN),1)
-          #     $(error The "iphoneos" target is not supported on the "$(_THEOS_PLATFORM)" platform.)
-          #   endif
-          # 两种 patch 并用：① 把 common.mk 里的 error 行注掉 ② 设环境变量绕过检查
-          CommonMk="$THEOS/makefiles/common.mk"
-          echo "=== common.mk 第 170-190 行（patch 前）==="
-          sed -n '170,190p' "$CommonMk"
-          # 注掉含 "not supported" 和 "error" 的行
-          sed -i '/not supported/s/^/# /' "$CommonMk"
-          sed -i '/_THEOS_PLATFORM_IS_DARWIN.*error/s/^/# /' "$CommonMk"
-          echo "=== common.mk 第 170-190 行（patch 后）==="
-          sed -n '170,190p' "$CommonMk"
+          # 根因：common.mk 依次 -include 三条 target makefile：
+          #   targets/$(_THEOS_PLATFORM)/iphoneos.mk   → targets/linux/iphoneos.mk（不存在）
+          #   targets/$(_THEOS_OS)/iphoneos.mk         → targets/linux/iphoneos.mk（不存在）
+          #   targets/iphoneos.mk                      → 不存在
+          # 全部 miss 后 common.mk 本来要报 error，我们注掉它。
+          # 但注掉只是跳过报错——target makefile 仍没加载，SDK 版本检测返回空 → ".sdk"
+          # 真正的修法：在 targets/linux/ 下创建 iphoneos.mk，让它 include darwin 那份。
 
-          # 额外保险：platform/iphoneos.mk 和 targets 里的检查也注掉
+          CommonMk="$THEOS/makefiles/common.mk"
+
+          # ① 注掉 common.mk 里的 error 行
+          sed -i '/not supported/s/^/# /' "$CommonMk"
+
+          # ② 创建 targets/linux/iphoneos.mk → include darwin/iphoneos.mk
+          mkdir -p "$THEOS/makefiles/targets/linux"
+          printf '%s\n' \
+            '# Patched: redirect to darwin iphoneos target' \
+            'include $(THEOS_MAKE_PATH)/targets/darwin/iphoneos.mk' \
+            > "$THEOS/makefiles/targets/linux/iphoneos.mk"
+
+          echo "=== targets/linux/iphoneos.mk ==="
+          cat "$THEOS/makefiles/targets/linux/iphoneos.mk"
+
+          # ③ platform/iphoneos.mk 和 targets 里的检查也注掉（兜底）
           for f in "$THEOS/makefiles/platform/iphoneos.mk" \
-                   "$THEOS/makefiles/targets/iphoneos.mk" \
-                   "$THEOS/makefiles/targets/_iphoneos.mk"; do
+                   "$THEOS/makefiles/targets/darwin/iphoneos.mk"; do
             [ -f "$f" ] || continue
-            sed -i 's/\(.*not supported.*\)/# \1/g' "$f"
-            sed -i 's/\(.*_THEOS_PLATFORM.*\)/# \1/g' "$f"
+            sed -i 's/\(.*not supported.*\)/# \1/g' "$f" 2>/dev/null || true
           done
 
-          # 设环境变量让 Theos 以为在 Darwin 上
+          # ④ 设环境变量辅助
           echo "_THEOS_PLATFORM_IS_DARWIN=1" >> "$GITHUB_ENV"
-          echo "_THEOS_PLATFORM=darwin" >> "$GITHUB_ENV"
 
       - name: 安装 iOS SDK
         run: |
