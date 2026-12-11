@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  # =============================================================== 1. 逻辑与静态检查（Linux，最快给反馈）
+  # =============================================================== 1. 逻辑与静态检查
   checks:
     name: 静态检查 / token 一致性 / 端到端（Linux）
     runs-on: ubuntu-latest
@@ -49,105 +49,89 @@ jobs:
       - name: 激活链路端到端（起服务 → 激活 → discovery → 吊销 → 篡改）
         run: python tools/e2e_test.py
 
-  # =============================================================== 2. 真编译：Theos 打包 deb
-  # 说明：Theos 官方支持 macOS 与 Linux。这里跑 Linux（GitHub 免费额度可用）；
-  #       macOS runner 需要账号开通 macOS 分钟，未开通时 job 会被平台 1 秒内取消。
-  #       若要用 macOS，把 runs-on 改成 macos-14 并删掉 ldid 自建步骤即可。
-  theos:
-    name: Theos 打包（Linux）
+  # =============================================================== 2. 真编译：arm64 iOS dylib + deb
+  # 为什么不用 Theos：新版 Theos 的 makefiles 在 Linux 上拒绝 iphoneos 目标
+  # （"The iphoneos target is not supported on the linux platform"），而 macOS runner
+  # 在账号未开通 macOS 分钟时会被平台 1 秒内取消。这里直接用 clang + iOS SDK + ld64.lld 交叉编译。
+  # 想换成 Theos：把 runs-on 改成 macos-14，再 `cd src && make package` 即可。
+  dylib:
+    name: arm64 iOS dylib + deb（Linux 交叉编译）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: 安装依赖（make / perl / dpkg / libz / ldid 编译依赖）
+      - name: 安装工具链
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
-            make git curl xz-utils perl dpkg fakeroot \
-            libz-dev libssl-dev libplist-dev libxml2-dev \
-            libncurses-dev pkg-config clang
+            clang lld llvm python3 dpkg fakeroot file git ca-certificates
+          clang --version
+          ld64.lld --version || true
 
-      - name: 安装 Theos
+      - name: 拉 iOS SDK（theos/sdks 是目录，sparse checkout 只取一个）
         run: |
           set -euo pipefail
-          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
-          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-          ls "$HOME/theos"
-
-      - name: 编译 ldid（Linux 没有预编译版，源码构建）
-        run: |
-          set -euo pipefail
-          if [ -x "$THEOS/bin/ldid" ] && "$THEOS/bin/ldid" -h >/dev/null 2>&1; then
-            echo "Theos 自带 ldid 可用"; exit 0
-          fi
-          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid-src
-          make -C /tmp/ldid-src -j"$(nproc)" CXX=clang++
-          sudo install -m755 /tmp/ldid-src/ldid /usr/local/bin/ldid
-          ldid -h 2>&1 | head -3 || true
-
-      - name: 安装 iOS SDK（theos/sdks 是目录，sparse checkout 只取一个）
-        run: |
-          set -euo pipefail
-          mkdir -p "$THEOS/sdks"
           rm -rf /tmp/sdks
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
           cd /tmp/sdks
           got=""
           for v in 15.6 16.5 16.4 15.0; do
             if git sparse-checkout set "iPhoneOS${v}.sdk" >/dev/null 2>&1 && [ -d "iPhoneOS${v}.sdk" ]; then
-              cp -a "iPhoneOS${v}.sdk" "$THEOS/sdks/"
-              got="$v"
-              break
+              got="$v"; break
             fi
           done
           test -n "$got" || { echo "::error::没有可用的 iOS SDK"; exit 1; }
-          echo "使用 SDK: $got"
-          ls -1 "$THEOS/sdks"
+          echo "SDK=/tmp/sdks/iPhoneOS${got}.sdk" >> "$GITHUB_ENV"
+          echo "使用 SDK: iPhoneOS${got}.sdk"
+          ls "$SDK/usr/lib/libz.tbd" "$SDK/System/Library/Frameworks/Foundation.framework" | head -5
 
-      - name: 构建（rootless，iOS 15+）
-        working-directory: src
+      - name: 交叉编译 dylib 并打 deb（rootless + rootful）
         run: |
           set -x
-          make clean >/dev/null 2>&1 || true
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless DEBUG=0 2>&1 | tee /tmp/build-rootless.log
-          ls -l packages/
+          SDK="$SDK" OUT="$PWD/build" SCHEME=both bash tools/build_ios.sh
 
-      - name: 构建（rootful，兼容旧设备）
-        working-directory: src
-        continue-on-error: true
-        run: |
-          set -x
-          make clean >/dev/null 2>&1 || true
-          make package FINALPACKAGE=1 DEBUG=0 2>&1 | tee /tmp/build-rootful.log
-          ls -l packages/
-
-      - name: 校验产物（deb 内容 + dylib 架构）
-        working-directory: src
+      - name: 校验产物
         if: always()
         run: |
-          for d in packages/*.deb; do
+          ls -l build/ || true
+          file build/BBTweak.dylib || true
+          for d in build/*.deb; do
             [ -e "$d" ] || continue
-            echo "== $d"
-            dpkg-deb -c "$d" || true
-            dpkg-deb -I "$d" || true
+            echo "== $d"; dpkg-deb -c "$d"; dpkg-deb -I "$d"
           done
-          dw=$(find .theos -name '*.dylib' 2>/dev/null | head -1)
-          if [ -n "$dw" ]; then echo "dylib=$dw"; file "$dw" || true; fi
 
-      - name: 上传 deb
+      - name: 上传 dylib + deb
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: BBTweak-deb
-          path: src/packages/*.deb
+          name: BBTweak-ios
+          path: |
+            build/BBTweak.dylib
+            build/*.deb
           if-no-files-found: warn
 
-      - name: 上传构建日志
-        uses: actions/upload-artifact@v4
-        if: always()
+  # =============================================================== 3.（可选）Theos 打包
+  # 需要账号开通 macOS 分钟；未开通时该 job 会被平台秒取消，所以默认不启用。
+  # 启用方式：把下面的 if 改成 true（或 runs-on 保持 macos-14 并去掉 if）。
+  theos:
+    name: Theos 打包（macOS，需开通 macOS 分钟）
+    runs-on: macos-14
+    if: ${{ false }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: 安装 iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
+          cd /tmp/sdks && git sparse-checkout set iPhoneOS15.6.sdk
+          mkdir -p "$THEOS/sdks" && cp -a iPhoneOS15.6.sdk "$THEOS/sdks/"
+      - name: 打包
+        working-directory: src
+        run: make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless DEBUG=0
+      - uses: actions/upload-artifact@v4
         with:
-          name: build-logs
-          path: |
-            /tmp/build-rootless.log
-            /tmp/build-rootful.log
-          if-no-files-found: ignore
+          name: BBTweak-theos-deb
+          path: src/packages/*.deb
