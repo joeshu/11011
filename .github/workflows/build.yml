@@ -161,11 +161,20 @@ jobs:
           # 造符号链接把系统 clang/lld 等映射进去。
           BinDir="$THEOS/toolchain/linux/iphone/bin"
           mkdir -p "$BinDir"
-          for tool in clang clang++ nm ar strip lipo; do
+          for tool in clang clang++ nm ar lipo; do
             p=$(command -v "$tool" 2>/dev/null) || continue
             ln -sf "$p" "$BinDir/$tool"
             echo "  $tool → $p"
           done
+          # strip：GNU strip 不认 Mach-O，用 llvm-strip（支持多格式）
+          if p=$(command -v llvm-strip 2>/dev/null); then
+            ln -sf "$p" "$BinDir/strip"
+            echo "  strip → $p (llvm-strip)"
+          else
+            printf '#!/bin/bash\nexit 0\n' > "$BinDir/strip"
+            chmod +x "$BinDir/strip"
+            echo "  strip → no-op stub"
+          fi
           # 链接器：ld64.lld 是 Mach-O 链接器（不是 ld.lld/ELF）
           # clang -fuse-ld=lld 会找 ld.lld，所以我们把 ld.lld 指向 ld64.lld
           ld64=$(command -v ld64.lld 2>/dev/null) || ld64=$(command -v ld.lld 2>/dev/null)
