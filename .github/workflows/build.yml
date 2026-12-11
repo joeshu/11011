@@ -209,7 +209,6 @@ jobs:
             echo "::warning::rootless 打包失败，尝试不指定 SCHEME"
             make package FINALPACKAGE=1 DEBUG=0 2>&1 || true
           }
-
       - name: 校验产物
         if: always()
         run: |

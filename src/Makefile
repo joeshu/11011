@@ -38,6 +38,7 @@ BBTweak_FILES = Tweak.xm \
 BBTweak_CFLAGS     = -Iinclude -O2 -fvisibility=hidden -Wno-deprecated-declarations
 BBTweak_CCFLAGS    = -std=c++17 -Iinclude -O2 -Wno-deprecated-declarations
 BBTweak_OBJCFLAGS  = -fobjc-arc -std=c++17 -Iinclude -Wno-deprecated-declarations
+BBTweak_LDFLAGS    = -fuse-ld=ld64.lld -Wno-deprecated-declarations
 BBTweak_FRAMEWORKS = Foundation UIKit Security CoreFoundation SystemConfiguration StoreKit
 BBTweak_LIBRARIES  = z
 
