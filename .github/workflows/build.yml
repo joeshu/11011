@@ -131,26 +131,33 @@ jobs:
 
       - name: Patch Theos：解除 Linux 上 iphoneos 平台限制
         run: |
-          # Theos 在 makefiles/platform/iphoneos.mk 里检查 _THEOS_PLATFORM_IS_DARWIN
-          # 如果不是 Darwin 就报错退出。直接注掉这个检查。
-          PlatMk="$THEOS/makefiles/platform/iphoneos.mk"
-          if [ -f "$PlatMk" ]; then
-            echo "=== 原始 iphoneos.mk ==="
-            cat "$PlatMk"
-            # 用 sed 把平台检查行注掉（匹配 "not supported" 或 _THEOS_PLATFORM）
-            sed -i 's/\(.*not supported.*\)/# \1/g' "$PlatMk"
-            sed -i 's/\(.*_THEOS_PLATFORM_IS_DARWIN.*\)/# \1/g' "$PlatMk"
-            sed -i 's/\(.*error.*\)/# \1/I' "$PlatMk"
-            echo "=== patch 后 iphoneos.mk ==="
-            cat "$PlatMk"
-          fi
-          # targets/iphoneos.mk 里可能也有检查
-          for f in "$THEOS/makefiles/targets/iphoneos.mk" \
+          set -euo pipefail
+          # 错误在 common.mk:180，真正的检查是：
+          #   ifneq ($(_THEOS_PLATFORM_IS_DARWIN),1)
+          #     $(error The "iphoneos" target is not supported on the "$(_THEOS_PLATFORM)" platform.)
+          #   endif
+          # 两种 patch 并用：① 把 common.mk 里的 error 行注掉 ② 设环境变量绕过检查
+          CommonMk="$THEOS/makefiles/common.mk"
+          echo "=== common.mk 第 170-190 行（patch 前）==="
+          sed -n '170,190p' "$CommonMk"
+          # 注掉含 "not supported" 和 "error" 的行
+          sed -i '/not supported/s/^/# /' "$CommonMk"
+          sed -i '/_THEOS_PLATFORM_IS_DARWIN.*error/s/^/# /' "$CommonMk"
+          echo "=== common.mk 第 170-190 行（patch 后）==="
+          sed -n '170,190p' "$CommonMk"
+
+          # 额外保险：platform/iphoneos.mk 和 targets 里的检查也注掉
+          for f in "$THEOS/makefiles/platform/iphoneos.mk" \
+                   "$THEOS/makefiles/targets/iphoneos.mk" \
                    "$THEOS/makefiles/targets/_iphoneos.mk"; do
             [ -f "$f" ] || continue
             sed -i 's/\(.*not supported.*\)/# \1/g' "$f"
             sed -i 's/\(.*_THEOS_PLATFORM.*\)/# \1/g' "$f"
           done
+
+          # 设环境变量让 Theos 以为在 Darwin 上
+          echo "_THEOS_PLATFORM_IS_DARWIN=1" >> "$GITHUB_ENV"
+          echo "_THEOS_PLATFORM=darwin" >> "$GITHUB_ENV"
 
       - name: 安装 iOS SDK
         run: |
