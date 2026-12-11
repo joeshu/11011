@@ -32,10 +32,14 @@ static UIWindow *BBKeyWindow(void)
             }
         }
     }
+    // iOS 13 以下或不走 Scene 的 fallback（API 在 15.0 标记 deprecated，-Werror 会被 pragma 压住）
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
     for (UIWindow *w in [UIApplication sharedApplication].windows) {
         if (w.isKeyWindow) return w;
     }
     return [UIApplication sharedApplication].windows.firstObject;
+#pragma clang diagnostic pop
 }
 
 void bb_show_machine_code_alert(void)
