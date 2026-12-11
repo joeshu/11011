@@ -14,23 +14,24 @@ import sys
 
 def expand(text):
     out = []
-    depth = 0
     used = []
     for lineno, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if stripped.startswith("%ctor"):
             used.append("%ctor")
+            # 只把 `%ctor {` 换成构造函数签名；后面的 `}` 是源文件里原本就有的，
+            # 千万不能再补一个（否则 extraneous closing brace）。
             out.append("__attribute__((constructor)) static void _bb_logos_ctor(void);")
             out.append("static void _bb_logos_ctor(void)")
             out.append("{")
-            depth = 1
             continue
         if stripped.startswith("%") and not stripped.startswith("%%"):
             raise SystemExit("logos_shim: 第 %d 行用了未支持的 Logos 指令：%s"
                              % (lineno, stripped.split()[0]))
         out.append(line)
-    if depth:
-        out.append("}")
+    if used and out.count("{") != out.count("}"):
+        raise SystemExit("logos_shim: 展开后大括号不平衡（{=%d, }=%d），请检查 Tweak.xm"
+                         % (out.count("{"), out.count("}")))
     return "\n".join(out) + "\n", used
 
 
