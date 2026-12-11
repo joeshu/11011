@@ -73,6 +73,19 @@ python -X utf8 tools\clang_check.py --object   # 再往后一步：真出 .o（�
 - 假 SDK 里 `CFNotificationCallback` 返回类型、`thread_state_t`、`NSFastEnumeration` 所有权等缺漏，
   一律按 Apple 头文件的真实签名补齐（否则会误报源码有错）。
 
+## 1.6 交叉编译（arm64 iOS）又抓出的 3 个错
+
+在 GitHub Actions 上用 clang + `iPhoneOS15.6.sdk` + `ld64.lld` 真编 arm64 时暴露的问题：
+
+| # | 文件 | 问题 | 修法 |
+|---|---|---|---|
+| 24 | `src/HookEngine.mm` | `__builtin___clear_cache` 在 Darwin 上生成对 `__clear_cache` 的调用，而 iOS SDK 的 libSystem **不导出**该符号 → `ld64.lld: error: undefined symbol: __clear_cache` | 改成 Apple 官方 `sys_icache_invalidate()`（`libkern/OSCacheControl.h`），与样本行为一致 |
+| 25 | `tools/logos_shim.py`（CI 用） | 把 `%ctor {` 换成函数头后又补了一个 `}`，而源文件本来就带右括号 → `extraneous closing brace` | 不再补括号，并加「展开后大括号必须平衡」的校验 |
+| 26 | `tools/build_ios.sh`（CI 用） | 生成的 `build/Tweak.mm` 里 `#include "include/BBTweak.h"` 找不到（相对路径基准变了） | 补 `-I src`（同时保留 `-I src/include`） |
+
+另外修掉一个**测试自身的假失败**：`token_parity_test.py` / `e2e_test.py` 原来按 base64 **字符**翻转来验证篡改检测，
+但末位字符的填充位不参与解码 →「改了等于没改」，签名照样通过 → CI 偶发红。改为**翻转 payload 字节**后重编码，确定性失败。
+
 ---
 
 ## 2. 为缩差距补上的结构（原先缺的组件）

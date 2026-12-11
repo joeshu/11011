@@ -8,12 +8,27 @@
 
 ## CI（GitHub Actions）
 
-`.github/workflows/build.yml` 两个 job：
+`.github/workflows/build.yml` 三个 job（前两个每次 push 都跑）：
 
-| job | 环境 | 做什么 |
-|---|---|---|
-| `checks` | ubuntu-latest | `selfcheck.py` 跨文件契约 → `makefile_check.py` → **真 clang** 语法/类型/ARC/代码生成 → token 双端一致性（500 组）→ license server 自检 → 激活链路端到端 |
-| `theos` | macos-14 | 装 Theos + iOS SDK → `make package`（rootless + rootful）→ 上传 `*.deb` 与构建日志为 artifact |
+| job | 环境 | 做什么 | 状态 |
+|---|---|---|---|
+| `checks` | ubuntu-latest | `selfcheck.py` 跨文件契约 → `makefile_check.py` → **真 clang** 语法/类型/ARC/代码生成 → token 双端一致性（500 组）→ license server 自检 → 激活链路端到端 | ✅ |
+| `dylib` | ubuntu-latest | 拉 `theos/sdks` 的 `iPhoneOS15.6.sdk` → `tools/logos_shim.py` 展开 Logos → clang 交叉编译 **arm64-apple-ios15.0** → `ld64.lld` 链接出 `BBTweak.dylib` → `dpkg-deb` 打 rootless / rootful 两个 deb | ✅ 产物 `BBTweak-ios` artifact |
+| `theos` | macos-14 | 真·Theos `make package`（保留，默认 `if: false`） | ⏸ 需账号开通 macOS 分钟 |
+
+**为什么 dylib 用 clang 直编而不是 Theos**：
+1. 新版 Theos 的 `makefiles/common.mk` 在 Linux 上直接拒绝 iphoneos 目标
+   （`The "iphoneos" target is not supported on the "linux" platform`）；
+2. 本账号没有开通 macOS 分钟，`macos-14` 的 job 会被平台 **1 秒内取消**（日志里只有 `cancelled`，没有任何 step）。
+
+所以 CI 走「clang + iOS SDK + ld64.lld」这条等价路径，产物与 Theos 的 dylib 同类：
+
+```
+build/BBTweak.dylib: Mach-O 64-bit arm64 dynamically linked shared library,
+                     flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|BINDS_TO_WEAK|NO_REEXPORTED_DYLIBS>
+build/BBTweak_2.2.1_rootless_arm64.deb   (~69 KB)
+build/BBTweak_2.2.1_rootful_arm64.deb    (~69 KB)
+```
 
 本地等价命令：
 
@@ -21,6 +36,17 @@
 python tools/selfcheck.py && python tools/makefile_check.py \
   && python tools/clang_check.py --object && python tools/token_parity_test.py \
   && python tools/e2e_test.py
+# 交叉编译（需要 iOS SDK）
+SDK=/path/iPhoneOS15.6.sdk OUT=$PWD/build SCHEME=both bash tools/build_ios.sh
+```
+
+推送/查看 CI（`github.com:443` 不通时也能用，只依赖 `api.github.com`）：
+
+```bash
+python tools/gh_push.py --message "msg"     # Git Data API 推送（等价 git push）
+python tools/gh_ci.py runs                  # 最近运行
+python tools/gh_ci.py jobs <run_id>         # 逐 step 状态
+python tools/gh_ci.py log <job_id> 120      # job 日志尾部
 ```
 
 ## 先读什么
