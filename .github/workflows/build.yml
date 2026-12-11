@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  # =============================================================== 1. 逻辑与静态检查（不依赖 Apple SDK）
+  # =============================================================== 1. 逻辑与静态检查（Linux，最快给反馈）
   checks:
     name: 静态检查 / token 一致性 / 端到端（Linux）
     runs-on: ubuntu-latest
@@ -50,18 +50,40 @@ jobs:
         run: python tools/e2e_test.py
 
   # =============================================================== 2. 真编译：Theos 打包 deb
+  # 说明：Theos 官方支持 macOS 与 Linux。这里跑 Linux（GitHub 免费额度可用）；
+  #       macOS runner 需要账号开通 macOS 分钟，未开通时 job 会被平台 1 秒内取消。
+  #       若要用 macOS，把 runs-on 改成 macos-14 并删掉 ldid 自建步骤即可。
   theos:
-    name: Theos 打包（macOS）
-    runs-on: macos-14
+    name: Theos 打包（Linux）
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: 安装依赖（make / perl / dpkg / libz / ldid 编译依赖）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            make git curl xz-utils perl dpkg fakeroot \
+            libz-dev libssl-dev libplist-dev libxml2-dev \
+            libncurses-dev pkg-config clang
 
       - name: 安装 Theos
         run: |
           set -euo pipefail
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-          "$HOME/theos/bin/ldid" -h 2>&1 | head -2 || true
+          ls "$HOME/theos"
+
+      - name: 编译 ldid（Linux 没有预编译版，源码构建）
+        run: |
+          set -euo pipefail
+          if [ -x "$THEOS/bin/ldid" ] && "$THEOS/bin/ldid" -h >/dev/null 2>&1; then
+            echo "Theos 自带 ldid 可用"; exit 0
+          fi
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid-src
+          make -C /tmp/ldid-src -j"$(nproc)" CXX=clang++
+          sudo install -m755 /tmp/ldid-src/ldid /usr/local/bin/ldid
+          ldid -h 2>&1 | head -3 || true
 
       - name: 安装 iOS SDK（15.6 优先，回退 16.5 / 15.0）
         run: |
@@ -95,17 +117,18 @@ jobs:
           make package FINALPACKAGE=1 DEBUG=0 2>&1 | tee /tmp/build-rootful.log
           ls -l packages/
 
-      - name: 校验产物（dylib 架构 / deb 内容）
+      - name: 校验产物（deb 内容 + dylib 架构）
         working-directory: src
         if: always()
         run: |
           for d in packages/*.deb; do
             [ -e "$d" ] || continue
             echo "== $d"
-            ( command -v dpkg-deb >/dev/null && dpkg-deb -c "$d" ) || true
+            dpkg-deb -c "$d" || true
+            dpkg-deb -I "$d" || true
           done
           dw=$(find .theos -name '*.dylib' 2>/dev/null | head -1)
-          if [ -n "$dw" ]; then echo "dylib=$dw"; lipo -info "$dw" || file "$dw"; fi
+          if [ -n "$dw" ]; then echo "dylib=$dw"; file "$dw" || true; fi
 
       - name: 上传 deb
         uses: actions/upload-artifact@v4
