@@ -37,6 +37,7 @@ COMMON=(
   -target "${ARCH}-apple-ios${MIN_IOS}"
   -isysroot "$SDK"
   -miphoneos-version-min="$MIN_IOS"
+  -I "$ROOT/src"
   -I "$ROOT/src/include"
   -O2 -DNDEBUG -fvisibility=hidden
   -Wno-unused-parameter -Wno-unused-function
