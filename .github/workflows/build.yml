@@ -154,11 +154,12 @@ jobs:
       - name: 造 Theos 工具链符号链接（Linux 上没有 $THEOS/toolchain/）
         run: |
           set -euo pipefail
-          # Theos 在 Linux/iphone.mk 里设 SDKBINPATH = $THEOS/toolchain/Linux/iphone/bin
+          # Theos 在 Linux/iphone.mk 里设 SDKBINPATH = $THEOS/toolchain/linux/iphone/bin
+          # （THEOS_PLATFORM_NAME := linux，小写）
           # 然后 PREFIX = $SDKBINPATH/$prefix，编译器调用 PREFIX+clang。
           # Linux 上没有这个目录 → Error 127（command not found）。
           # 造符号链接把系统 clang/lld 等映射进去。
-          BinDir="$THEOS/toolchain/Linux/iphone/bin"
+          BinDir="$THEOS/toolchain/linux/iphone/bin"
           mkdir -p "$BinDir"
           for tool in clang clang++ ld ld.lld ld64.lld lld llvm-nm nm llvm-ar ar strip lipo; do
             p=$(command -v "$tool" 2>/dev/null) || continue
