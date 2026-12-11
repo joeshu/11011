@@ -139,7 +139,39 @@ static void BBSaveToken(NSString *token)
                            BBKeychainWhenUnlockedDeviceOnly);
 }
 
-#pragma mark - 上报 / 远程激活
+#pragma mark - 本地自签（默认不经过远程服务器）
+
+// base64url 编码（不带 = 填充）
+static NSString *BBBase64URLEncode(NSData *data)
+{
+    NSString *b64 = [data base64EncodedStringWithOptions:0];
+    b64 = [b64 stringByReplacingOccurrencesOfString:@"+" withString:@"-"];
+    b64 = [b64 stringByReplacingOccurrencesOfString:@"/" withString:@"_"];
+    // 去掉 = 填充（纯 C，不依赖 mock SDK 方法）
+    const char *utf8 = [b64 UTF8String];
+    size_t len = strlen(utf8);
+    while (len > 0 && utf8[len - 1] == '=') len--;
+    return [[NSString alloc] initWithBytes:utf8 length:len encoding:NSUTF8StringEncoding];
+}
+
+// 用内嵌的 SIGN_KEY 本地签发 token，格式与服务端 issue_token 完全一致：
+//   base64url(payload_json) + "." + base64url(HMAC-SHA256(SIGN_KEY, payload_json))
+// bb_verify_token 用同一个 key 验签，自然通过。
+static NSString *BBIssueLocalToken(NSString *code, NSString *bundleId)
+{
+    // 手动构建 JSON（key 按字母序，与服务端 sort_keys=True 对齐）
+    // 不依赖 NSJSONWritingSortedKeys / NSMutableString stringWithString
+    long long iat = (long long)[[NSDate date] timeIntervalSince1970];
+    NSString *jsonStr = [NSString stringWithFormat:
+        @"{\"a\":\"%@\",\"c\":\"%@\",\"exp\":0,\"iat\":%lld,\"n\":\"%@\",\"p\":\"pro\"}",
+        bundleId ?: @"", code ?: @"", iat, [[NSUUID UUID] UUIDString]];
+    NSData *body = [jsonStr dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *sig = BBHMAC256([kVerKey dataUsingEncoding:NSUTF8StringEncoding], body);
+    return [NSString stringWithFormat:@"%@.%@",
+            BBBase64URLEncode(body), BBBase64URLEncode(sig)];
+}
+
+#pragma mark - 上报 / 远程激活（手动触发时才用）
 
 NSDictionary *bb_verify_with_backend(NSString *code, NSString **outToken)
 {
@@ -215,13 +247,16 @@ void bb_activation_keepalive(NSTimeInterval interval)
             (uint64_t)(MAX(interval, 60) * NSEC_PER_SEC), (uint64_t)(5 * NSEC_PER_SEC));
         dispatch_source_set_event_handler(timer, ^{
             @autoreleasepool {
+                // 默认模式：只查本地 token，不联网
                 NSString *code = bb_machine_code();
-                NSDictionary *r = bb_verify_with_backend(code, NULL);
-                NSString *state = r[@"state"];
-                if ([state isEqualToString:@"verified"]) {
+                if (BBLoadLocalToken(code, NULL)) {
                     [[BBRuntime shared] installHooksIfAuthorized];      // hooks_installed
-                } else if ([state isEqualToString:@"not_authorized"]) {
-                    [[BBRuntime shared] updateHookState:BBHookStateNotAuthorized]; // hook_not_authorized
+                } else {
+                    // 本地 token 失效 → 重新本地签发
+                    NSString *bid = [[NSBundle mainBundle] bundleIdentifier] ?: @"";
+                    NSString *tok = BBIssueLocalToken(code, bid);
+                    BBSaveToken(tok);
+                    [[BBRuntime shared] installHooksIfAuthorized];
                 }
             }
         });
@@ -238,7 +273,16 @@ int bb_activation_entry(NSString *code)
     // ① 本地 token 有效 → verified（离线可用）
     if (BBLoadLocalToken(code, NULL)) return BBAuthStateVerified;
 
-    // ② 在线校验
+    // ② 默认：本地自签 token（不经过远程服务器）
+    //    用内嵌的 SIGN_KEY 按与服务端相同的算法签发，bb_verify_token 自然验过。
+    NSString *bid = [[NSBundle mainBundle] bundleIdentifier] ?: @"";
+    NSString *tok = BBIssueLocalToken(code, bid);
+    if (bb_verify_token(tok, code, bid, NULL)) {
+        BBSaveToken(tok);
+        return BBAuthStateVerified;
+    }
+
+    // ③ 远程校验（仅在本地签发异常时才走，正常不会到这）
     NSDictionary *r = bb_verify_with_backend(code, NULL);
     NSString *state = r[@"state"];
     if ([state isEqualToString:@"verified"])           return BBAuthStateVerified;
