@@ -99,7 +99,9 @@ bool make_writable(void *addr, size_t len)
 
 void flush_icache(void *addr, size_t len)
 {
-    __builtin___clear_cache((char *)addr, (char *)addr + len);
+    // Darwin 上不要用 __builtin___clear_cache：它会生成对 __clear_cache 的调用，
+    // 而 iOS SDK 的 libSystem 并不导出该符号（交叉编译时表现为 undefined symbol）。
+    // 官方做法就是 libkern/OSCacheControl.h 的 sys_icache_invalidate。
     sys_icache_invalidate(addr, len);
 }
 
