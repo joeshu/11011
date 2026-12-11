@@ -83,7 +83,9 @@ jobs:
           test -n "$got" || { echo "::error::没有可用的 iOS SDK"; exit 1; }
           echo "SDK=/tmp/sdks/iPhoneOS${got}.sdk" >> "$GITHUB_ENV"
           echo "使用 SDK: iPhoneOS${got}.sdk"
-          ls "$SDK/usr/lib/libz.tbd" "$SDK/System/Library/Frameworks/Foundation.framework" | head -5
+          # 注意：$GITHUB_ENV 只对后续步骤生效，本步骤里必须用局部变量
+          ls "/tmp/sdks/iPhoneOS${got}.sdk/usr/lib/libz.tbd" \
+             "/tmp/sdks/iPhoneOS${got}.sdk/System/Library/Frameworks/Foundation.framework" | head -5
 
       - name: 交叉编译 dylib 并打 deb（rootless + rootful）
         run: |
