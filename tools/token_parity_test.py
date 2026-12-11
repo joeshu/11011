@@ -22,6 +22,11 @@ import random
 import sys
 import time
 
+def b64u(b: bytes) -> str:
+    """urlsafe base64，去掉填充（与服务端一致）。"""
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "server"))
@@ -84,11 +89,17 @@ def main():
         if j["c"] == code and j["a"] == app:
             ok_payload += 1
 
-        # 篡改一个字节必须失败
-        pos = random.randrange(len(token))
-        bad = token[:pos] + ("A" if token[pos] != "A" else "B") + token[pos + 1:]
+        # 篡改必须失败：直接改 payload 的一个字节再重新编码
+        # （按 base64 字符翻转不可靠——末位字符的填充位不参与解码，可能"改了等于没改"）
+        p_seg, s_seg = token.split(".")
+        body = bytearray(client_b64url_decode(p_seg))
+        body[random.randrange(len(body))] ^= 0x01
+        bad = b64u(bytes(body)) + "." + s_seg
+        if bad == token:
+            print("❌ 篡改后 token 未变化（测试自身有问题）")
+            return 1
         if client_verify(bad, code, app) is not None:
-            print("❌ 篡改未被发现：pos=%d token=%s" % (pos, bad[:60]))
+            print("❌ 篡改未被发现：%s" % bad[:60])
             return 1
         # 换机器码必须失败
         if client_verify(token, "0" * 32, app) is not None:

@@ -51,6 +51,11 @@ def client_b64url_decode(s):
     return base64.b64decode(t)
 
 
+def client_b64url_encode(b):
+    import base64
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
 def client_verify(token, code, bundle_id):
     """等价于 Activation.mm 的 bb_verify_token()。"""
     if not token or token.count(".") != 1:
@@ -142,9 +147,12 @@ def main():
         cli.req("POST", "/admin/activate", {"code": CODE, "app": APP, "plan": "pro"}, admin=True)
         st, body = cli.req("POST", "/v1/verify", {"v": 1, "code": CODE, "app": APP})
         token = body["token"]
-        i = len(token) // 2
-        bad = token[:i] + ("A" if token[i] != "A" else "B") + token[i + 1:]
-        expect(client_verify(bad, CODE, APP) is None, "7) 篡改一个字节 → 验签失败")
+        p_seg, s_seg = token.split(".")
+        body = bytearray(client_b64url_decode(p_seg))
+        body[3] ^= 0x01
+        bad = client_b64url_encode(bytes(body)) + "." + s_seg
+        expect(bad != token and client_verify(bad, CODE, APP) is None,
+               "7) 篡改 payload 一个字节 → 验签失败")
         expect(client_verify(token, "0" * 32, APP) is None, "8) 换机器码 → 绑定失败")
         expect(client_verify(token, CODE, "com.other.app") is None, "8b) 换 App → 绑定失败")
 
