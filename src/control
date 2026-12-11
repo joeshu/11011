@@ -1,0 +1,11 @@
+Package: com.bbtweak.runtime
+Name: BBTweak
+Version: 2.2.1
+Architecture: iphoneos-arm64
+Description: 注入式 tweak 运行时（AIShield 加固宿主）：目标 App 匹配、授权校验、
+ hook 引擎、脚本 VM、HTTP/TLS、Keychain/文件/设备信息 native 层、长按弹窗 UI。
+   —— 源码由 BBTweak-2.2.1.dylib 逆向重建，非厂商原始工程。
+Maintainer: local
+Author: local
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)

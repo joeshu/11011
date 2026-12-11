@@ -1,0 +1,36 @@
+# ---- 逆向分析中间产物（体积大，不入库）----
+sw*.txt
+shard*.txt
+blk*.txt
+blkr*.txt
+f_*.txt
+m_*.txt
+syms.txt
+dec_funcs.txt
+cand_funcs.txt
+extra.txt
+analysis_strings_raw.txt
+analysis_plain_strings.txt
+analysis_decoded.txt
+analysis_decoded_all.txt
+analysis_dec_all3.txt
+analysis_dec_all4.txt
+analysis_xref.json
+
+# ---- 构建产物 ----
+.theos/
+packages/
+obj/
+layout/
+*.deb
+*.dylib
+*.o
+*.log
+!src/Makefile
+
+# ---- 运行时数据 ----
+*.db
+licenses.db
+runs/
+__pycache__/
+*.pyc

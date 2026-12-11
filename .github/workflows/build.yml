@@ -1,0 +1,130 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # =============================================================== 1. 逻辑与静态检查（不依赖 Apple SDK）
+  checks:
+    name: 静态检查 / token 一致性 / 端到端（Linux）
+    runs-on: ubuntu-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装 clang
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang
+          clang --version
+
+      - name: 跨文件契约自检（声明↔实现、文件类型、括号/@end）
+        run: python tools/selfcheck.py
+
+      - name: Makefile 与 src 文件一致性
+        run: python tools/makefile_check.py
+
+      - name: clang 语法 / 类型 / ARC / 代码生成（假 SDK）
+        run: python tools/clang_check.py --object
+
+      - name: 客户端↔服务端 token 算法一致性（500 组）
+        run: python tools/token_parity_test.py
+
+      - name: license server 自检
+        env:
+          BB_DB: ${{ runner.temp }}/licenses.db
+        run: python server/license_server.py --selftest
+
+      - name: 激活链路端到端（起服务 → 激活 → discovery → 吊销 → 篡改）
+        run: python tools/e2e_test.py
+
+  # =============================================================== 2. 真编译：Theos 打包 deb
+  theos:
+    name: Theos 打包（macOS）
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Theos
+        run: |
+          set -euo pipefail
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          "$HOME/theos/bin/ldid" -h 2>&1 | head -2 || true
+
+      - name: 安装 iOS SDK（15.6 优先，回退 16.5 / 15.0）
+        run: |
+          set -euo pipefail
+          mkdir -p "$THEOS/sdks"
+          got=""
+          for v in 15.6 16.5 16.4 15.0; do
+            url="https://github.com/theos/sdks/raw/master/iPhoneOS${v}.sdk.tar.gz"
+            if curl -fsSL --retry 3 -o /tmp/sdk.tar.gz "$url"; then
+              tar -xzf /tmp/sdk.tar.gz -C "$THEOS/sdks" && got="$v" && break
+            fi
+          done
+          test -n "$got" || { echo "::error::没有可用的 iOS SDK"; exit 1; }
+          echo "使用 SDK: $got"
+          ls -1 "$THEOS/sdks"
+
+      - name: 构建（rootless，iOS 15+）
+        working-directory: src
+        run: |
+          set -x
+          make clean >/dev/null 2>&1 || true
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless DEBUG=0 2>&1 | tee /tmp/build-rootless.log
+          ls -l packages/
+
+      - name: 构建（rootful，兼容旧设备）
+        working-directory: src
+        continue-on-error: true
+        run: |
+          set -x
+          make clean >/dev/null 2>&1 || true
+          make package FINALPACKAGE=1 DEBUG=0 2>&1 | tee /tmp/build-rootful.log
+          ls -l packages/
+
+      - name: 校验产物（dylib 架构 / deb 内容）
+        working-directory: src
+        if: always()
+        run: |
+          for d in packages/*.deb; do
+            [ -e "$d" ] || continue
+            echo "== $d"
+            ( command -v dpkg-deb >/dev/null && dpkg-deb -c "$d" ) || true
+          done
+          dw=$(find .theos -name '*.dylib' 2>/dev/null | head -1)
+          if [ -n "$dw" ]; then echo "dylib=$dw"; lipo -info "$dw" || file "$dw"; fi
+
+      - name: 上传 deb
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BBTweak-deb
+          path: src/packages/*.deb
+          if-no-files-found: warn
+
+      - name: 上传构建日志
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: |
+            /tmp/build-rootless.log
+            /tmp/build-rootful.log
+          if-no-files-found: ignore

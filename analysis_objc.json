@@ -1,0 +1,1976 @@
+{
+ "classes": [
+  {
+   "va": 15222344,
+   "name": "ASShieldObject",
+   "super": null,
+   "flags": 144,
+   "methods": [
+    {
+     "name": "initWithShieldValue:",
+     "types": "@24@0:8r^{as_value=}16",
+     "imp": 8765528
+    },
+    {
+     "name": "copyShieldValue",
+     "types": "^{as_value=}16@0:8",
+     "imp": 8767820
+    },
+    {
+     "name": "dealloc",
+     "types": "v16@0:8",
+     "imp": 8768880
+    }
+   ],
+   "ivars": [
+    {
+     "name": "^{as_value=}",
+     "type": "_shieldValue",
+     "offptr": 15222304
+    }
+   ],
+   "props": [],
+   "protocols": [],
+   "isa": 15222384,
+   "ro": 15217744,
+   "instanceStart": 8,
+   "instanceSize": 16
+  },
+  {
+   "va": 15222424,
+   "name": "ASAsyncTask",
+   "super": null,
+   "flags": 148,
+   "methods": [
+    {
+     "name": "initWithShieldObject:error:",
+     "types": "@32@0:8@16^@24",
+     "imp": 8857836
+    },
+    {
+     "name": "cancel",
+     "types": "v16@0:8",
+     "imp": 8860128
+    },
+    {
+     "name": "observeOnQueue:completion:error:",
+     "types": "B40@0:8@16@?24^@32",
+     "imp": 8862312
+    },
+    {
+     "name": ".cxx_destruct",
+     "types": "v16@0:8",
+     "imp": 8863380
+    },
+    {
+     "name": ".cxx_construct",
+     "types": "@16@0:8",
+     "imp": 8867280
+    }
+   ],
+   "ivars": [
+    {
+     "name": "{unique_ptr<aishield::async::Task, std::default_delete<aishield::async::Task>>=\"__ptr_\"{__compressed_pair<aishield::async::Task *, std::default_delete<aishield::async::Task>>=\"__value_\"^{Task}}}",
+     "type": "_task",
+     "offptr": 15222308
+    }
+   ],
+   "props": [],
+   "protocols": [],
+   "isa": 15222464,
+   "ro": 15218720,
+   "instanceStart": 8,
+   "instanceSize": 16
+  },
+  {
+   "va": 15222504,
+   "name": "ASHttpProgress",
+   "super": null,
+   "flags": 404,
+   "methods": [
+    {
+     "name": "initWithSnapshot:",
+     "types": "@24@0:8r^v16",
+     "imp": 9003988
+    },
+    {
+     "name": "uploadedBytes",
+     "types": "Q16@0:8",
+     "imp": 9005144
+    },
+    {
+     "name": "downloadedBytes",
+     "types": "Q16@0:8",
+     "imp": 9005496
+    },
+    {
+     "name": "uploadTotal",
+     "types": "q16@0:8",
+     "imp": 9006268
+    },
+    {
+     "name": "downloadTotal",
+     "types": "q16@0:8",
+     "imp": 9006920
+    },
+    {
+     "name": "attempt",
+     "types": "Q16@0:8",
+     "imp": 9007680
+    },
+    {
+     "name": "redirect",
+     "types": "Q16@0:8",
+     "imp": 9008096
+    },
+    {
+     "name": "status",
+     "types": "@16@0:8",
+     "imp": 9008980
+    },
+    {
+     "name": ".cxx_destruct",
+     "types": "v16@0:8",
+     "imp": 9009396
+    }
+   ],
+   "ivars": [
+    {
+     "name": "Q",
+     "type": "_uploadedBytes",
+     "offptr": 15222312
+    },
+    {
+     "name": "Q",
+     "type": "_downloadedBytes",
+     "offptr": 15222316
+    },
+    {
+     "name": "q",
+     "type": "_uploadTotal",
+     "offptr": 15222320
+    },
+    {
+     "name": "q",
+     "type": "_downloadTotal",
+     "offptr": 15222324
+    },
+    {
+     "name": "Q",
+     "type": "_attempt",
+     "offptr": 15222328
+    },
+    {
+     "name": "Q",
+     "type": "_redirect",
+     "offptr": 15222332
+    },
+    {
+     "name": "@\"NSString\"",
+     "type": "_status",
+     "offptr": 15222336
+    }
+   ],
+   "props": [
+    {
+     "name": "uploadedBytes",
+     "attrs": "TQ,R,N,V_uploadedBytes"
+    },
+    {
+     "name": "downloadedBytes",
+     "attrs": "TQ,R,N,V_downloadedBytes"
+    },
+    {
+     "name": "uploadTotal",
+     "attrs": "Tq,R,N,V_uploadTotal"
+    },
+    {
+     "name": "downloadTotal",
+     "attrs": "Tq,R,N,V_downloadTotal"
+    },
+    {
+     "name": "attempt",
+     "attrs": "TQ,R,N,V_attempt"
+    },
+    {
+     "name": "redirect",
+     "attrs": "TQ,R,N,V_redirect"
+    },
+    {
+     "name": "status",
+     "attrs": "T@\"NSString\",R,C,N,V_status"
+    }
+   ],
+   "protocols": [],
+   "isa": 15222544,
+   "ro": 15219216,
+   "instanceStart": 8,
+   "instanceSize": 64
+  },
+  {
+   "va": 15222584,
+   "name": "ASHttpProgressSubscription",
+   "super": null,
+   "flags": 148,
+   "methods": [
+    {
+     "name": "initWithProgress:queue:intervalMilliseconds:handler:error:",
+     "types": "@56@0:8@16@24Q32@?40^@48",
+     "imp": 9010408
+    },
+    {
+     "name": "cancel",
+     "types": "v16@0:8",
+     "imp": 9012876
+    },
+    {
+     "name": ".cxx_destruct",
+     "types": "v16@0:8",
+     "imp": 9014608
+    },
+    {
+     "name": ".cxx_construct",
+     "types": "@16@0:8",
+     "imp": 9018080
+    }
+   ],
+   "ivars": [
+    {
+     "name": "{shared_ptr<aishield::network::ProgressSubscription>=\"__ptr_\"^{ProgressSubscription}\"__cntrl_\"^{__shared_weak_count}}",
+     "type": "_subscription",
+     "offptr": 15222340
+    }
+   ],
+   "props": [],
+   "protocols": [],
+   "isa": 15222624,
+   "ro": 15219400,
+   "instanceStart": 8,
+   "instanceSize": 24
+  },
+  {
+   "va": 15222704,
+   "name": "BBTokenResetGestureTarget",
+   "super": null,
+   "flags": 144,
+   "methods": [
+    {
+     "name": "pressed:",
+     "types": "v24@0:8@16",
+     "imp": 12758276
+    },
+    {
+     "name": "gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:",
+     "types": "B32@0:8@16@24",
+     "imp": 12769768
+    }
+   ],
+   "ivars": [],
+   "props": [
+    {
+     "name": "hash",
+     "attrs": "TQ,R"
+    },
+    {
+     "name": "superclass",
+     "attrs": "T#,R"
+    },
+    {
+     "name": "description",
+     "attrs": "T@\"NSString\",R,C"
+    },
+    {
+     "name": "debugDescription",
+     "attrs": "T@\"NSString\",R,C"
+    }
+   ],
+   "protocols": [
+    "UIGestureRecognizerDelegate"
+   ],
+   "isa": 15222664,
+   "ro": 15219896,
+   "instanceStart": 8,
+   "instanceSize": 8
+  }
+ ],
+ "selrefs": [
+  {
+   "slot": 15220736,
+   "sel": 15158900,
+   "name": ".cxx_construct"
+  },
+  {
+   "slot": 15220744,
+   "sel": 15158670,
+   "name": ".cxx_destruct"
+  },
+  {
+   "slot": 15220752,
+   "sel": 15159102,
+   "name": "URLByAppendingPathComponent:"
+  },
+  {
+   "slot": 15220760,
+   "sel": 15158859,
+   "name": "URLByAppendingPathComponent:isDirectory:"
+  },
+  {
+   "slot": 15220768,
+   "sel": 15159139,
+   "name": "URLByDeletingLastPathComponent"
+  },
+  {
+   "slot": 15220776,
+   "sel": 15159170,
+   "name": "UTF8String"
+  },
+  {
+   "slot": 15220784,
+   "sel": 15159181,
+   "name": "UUID"
+  },
+  {
+   "slot": 15220792,
+   "sel": 15159186,
+   "name": "UUIDString"
+  },
+  {
+   "slot": 15220800,
+   "sel": 15159309,
+   "name": "actionWithTitle:style:handler:"
+  },
+  {
+   "slot": 15220808,
+   "sel": 15158915,
+   "name": "activationState"
+  },
+  {
+   "slot": 15220816,
+   "sel": 15159340,
+   "name": "activeProcessorCount"
+  },
+  {
+   "slot": 15220824,
+   "sel": 15159361,
+   "name": "addAction:"
+  },
+  {
+   "slot": 15220832,
+   "sel": 15159372,
+   "name": "addEntriesFromDictionary:"
+  },
+  {
+   "slot": 15220840,
+   "sel": 15159398,
+   "name": "addGestureRecognizer:"
+  },
+  {
+   "slot": 15220848,
+   "sel": 15159420,
+   "name": "addObject:"
+  },
+  {
+   "slot": 15220856,
+   "sel": 15159431,
+   "name": "addObserverForName:object:queue:usingBlock:"
+  },
+  {
+   "slot": 15220864,
+   "sel": 15159475,
+   "name": "alertControllerWithTitle:message:preferredStyle:"
+  },
+  {
+   "slot": 15220872,
+   "sel": 15159524,
+   "name": "appendBytes:length:"
+  },
+  {
+   "slot": 15220880,
+   "sel": 15159544,
+   "name": "array"
+  },
+  {
+   "slot": 15220888,
+   "sel": 15159550,
+   "name": "arrayWithCapacity:"
+  },
+  {
+   "slot": 15220896,
+   "sel": 15159569,
+   "name": "arrayWithObjects:count:"
+  },
+  {
+   "slot": 15220904,
+   "sel": 15158684,
+   "name": "attempt"
+  },
+  {
+   "slot": 15220912,
+   "sel": 15159605,
+   "name": "boolValue"
+  },
+  {
+   "slot": 15220920,
+   "sel": 15159615,
+   "name": "bundleIdentifier"
+  },
+  {
+   "slot": 15220928,
+   "sel": 15159632,
+   "name": "bundlePath"
+  },
+  {
+   "slot": 15220936,
+   "sel": 15159643,
+   "name": "bytes"
+  },
+  {
+   "slot": 15220944,
+   "sel": 15159649,
+   "name": "cancel"
+  },
+  {
+   "slot": 15220952,
+   "sel": 15159656,
+   "name": "characterAtIndex:"
+  },
+  {
+   "slot": 15220960,
+   "sel": 15159674,
+   "name": "class"
+  },
+  {
+   "slot": 15220968,
+   "sel": 15159680,
+   "name": "code"
+  },
+  {
+   "slot": 15220976,
+   "sel": 15159685,
+   "name": "componentsSeparatedByString:"
+  },
+  {
+   "slot": 15220984,
+   "sel": 15159714,
+   "name": "conformsToProtocol:"
+  },
+  {
+   "slot": 15220992,
+   "sel": 15158936,
+   "name": "connectedScenes"
+  },
+  {
+   "slot": 15221000,
+   "sel": 15159734,
+   "name": "containerURLForSecurityApplicationGroupIdentifier:"
+  },
+  {
+   "slot": 15221008,
+   "sel": 15159785,
+   "name": "copy"
+  },
+  {
+   "slot": 15221016,
+   "sel": 15158709,
+   "name": "copyShieldValue"
+  },
+  {
+   "slot": 15221024,
+   "sel": 15159790,
+   "name": "count"
+  },
+  {
+   "slot": 15221032,
+   "sel": 15159796,
+   "name": "countByEnumeratingWithState:objects:count:"
+  },
+  {
+   "slot": 15221040,
+   "sel": 15159839,
+   "name": "createDirectoryAtURL:withIntermediateDirectories:attributes:error:"
+  },
+  {
+   "slot": 15221048,
+   "sel": 15159906,
+   "name": "data"
+  },
+  {
+   "slot": 15221056,
+   "sel": 15159911,
+   "name": "dataUsingEncoding:"
+  },
+  {
+   "slot": 15221064,
+   "sel": 15159930,
+   "name": "dataWithBytes:length:"
+  },
+  {
+   "slot": 15221072,
+   "sel": 15159952,
+   "name": "dataWithPropertyList:format:options:error:"
+  },
+  {
+   "slot": 15221080,
+   "sel": 15158980,
+   "name": "dealloc"
+  },
+  {
+   "slot": 15221088,
+   "sel": 15160012,
+   "name": "defaultCenter"
+  },
+  {
+   "slot": 15221096,
+   "sel": 15160026,
+   "name": "defaultManager"
+  },
+  {
+   "slot": 15221104,
+   "sel": 15160041,
+   "name": "delegate"
+  },
+  {
+   "slot": 15221112,
+   "sel": 15160050,
+   "name": "description"
+  },
+  {
+   "slot": 15221120,
+   "sel": 15160062,
+   "name": "dictionary"
+  },
+  {
+   "slot": 15221128,
+   "sel": 15160073,
+   "name": "dictionaryWithCapacity:"
+  },
+  {
+   "slot": 15221136,
+   "sel": 15160097,
+   "name": "dictionaryWithObjects:forKeys:count:"
+  },
+  {
+   "slot": 15221144,
+   "sel": 15160134,
+   "name": "domain"
+  },
+  {
+   "slot": 15221152,
+   "sel": 15160141,
+   "name": "doubleValue"
+  },
+  {
+   "slot": 15221160,
+   "sel": 15160153,
+   "name": "downloadTotal"
+  },
+  {
+   "slot": 15221168,
+   "sel": 15158730,
+   "name": "downloadedBytes"
+  },
+  {
+   "slot": 15221176,
+   "sel": 15160167,
+   "name": "errorWithDomain:code:userInfo:"
+  },
+  {
+   "slot": 15221184,
+   "sel": 15160198,
+   "name": "executablePath"
+  },
+  {
+   "slot": 15221192,
+   "sel": 15160213,
+   "name": "fileSystemRepresentation"
+  },
+  {
+   "slot": 15221200,
+   "sel": 15160238,
+   "name": "fileURLWithPath:isDirectory:"
+  },
+  {
+   "slot": 15221208,
+   "sel": 15160267,
+   "name": "firstObject"
+  },
+  {
+   "slot": 15221216,
+   "sel": 15160279,
+   "name": "generalPasteboard"
+  },
+  {
+   "slot": 15221224,
+   "sel": 15160472,
+   "name": "gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:"
+  },
+  {
+   "slot": 15221232,
+   "sel": 15160631,
+   "name": "gestureRecognizers"
+  },
+  {
+   "slot": 15221240,
+   "sel": 15160650,
+   "name": "getCharacters:range:"
+  },
+  {
+   "slot": 15221248,
+   "sel": 15160671,
+   "name": "hasPrefix:"
+  },
+  {
+   "slot": 15221256,
+   "sel": 15160682,
+   "name": "hasSuffix:"
+  },
+  {
+   "slot": 15221264,
+   "sel": 15160698,
+   "name": "init"
+  },
+  {
+   "slot": 15221272,
+   "sel": 15160703,
+   "name": "initWithBytes:length:encoding:"
+  },
+  {
+   "slot": 15221280,
+   "sel": 15160734,
+   "name": "initWithCharacters:length:"
+  },
+  {
+   "slot": 15221288,
+   "sel": 15160761,
+   "name": "initWithDomain:code:userInfo:"
+  },
+  {
+   "slot": 15221296,
+   "sel": 15160791,
+   "name": "initWithProgress:queue:intervalMilliseconds:handler:error:"
+  },
+  {
+   "slot": 15221304,
+   "sel": 15160850,
+   "name": "initWithShieldObject:error:"
+  },
+  {
+   "slot": 15221312,
+   "sel": 15160878,
+   "name": "initWithShieldValue:"
+  },
+  {
+   "slot": 15221320,
+   "sel": 15160899,
+   "name": "initWithSnapshot:"
+  },
+  {
+   "slot": 15221328,
+   "sel": 15160917,
+   "name": "initWithTarget:action:"
+  },
+  {
+   "slot": 15221336,
+   "sel": 15160940,
+   "name": "initWithUTF8String:"
+  },
+  {
+   "slot": 15221344,
+   "sel": 15160960,
+   "name": "isAbsolutePath"
+  },
+  {
+   "slot": 15221352,
+   "sel": 15160975,
+   "name": "isBeingDismissed"
+  },
+  {
+   "slot": 15221360,
+   "sel": 15160992,
+   "name": "isBeingPresented"
+  },
+  {
+   "slot": 15221368,
+   "sel": 15161009,
+   "name": "isEqual:"
+  },
+  {
+   "slot": 15221376,
+   "sel": 15161018,
+   "name": "isEqualToData:"
+  },
+  {
+   "slot": 15221384,
+   "sel": 15161033,
+   "name": "isEqualToString:"
+  },
+  {
+   "slot": 15221392,
+   "sel": 15161050,
+   "name": "isHidden"
+  },
+  {
+   "slot": 15221400,
+   "sel": 15161059,
+   "name": "isKeyWindow"
+  },
+  {
+   "slot": 15221408,
+   "sel": 15161071,
+   "name": "isKindOfClass:"
+  },
+  {
+   "slot": 15221416,
+   "sel": 15161103,
+   "name": "lastPathComponent"
+  },
+  {
+   "slot": 15221424,
+   "sel": 15161121,
+   "name": "length"
+  },
+  {
+   "slot": 15221432,
+   "sel": 15161128,
+   "name": "lengthOfBytesUsingEncoding:"
+  },
+  {
+   "slot": 15221440,
+   "sel": 15161156,
+   "name": "localizedDescription"
+  },
+  {
+   "slot": 15221448,
+   "sel": 15161177,
+   "name": "lock"
+  },
+  {
+   "slot": 15221456,
+   "sel": 15161182,
+   "name": "longLongValue"
+  },
+  {
+   "slot": 15221464,
+   "sel": 15161196,
+   "name": "mainBundle"
+  },
+  {
+   "slot": 15221472,
+   "sel": 15161207,
+   "name": "mainQueue"
+  },
+  {
+   "slot": 15221480,
+   "sel": 15161217,
+   "name": "mutableCopy"
+  },
+  {
+   "slot": 15221488,
+   "sel": 15158771,
+   "name": "new"
+  },
+  {
+   "slot": 15221496,
+   "sel": 15161229,
+   "name": "null"
+  },
+  {
+   "slot": 15221504,
+   "sel": 15159031,
+   "name": "numberWithBool:"
+  },
+  {
+   "slot": 15221512,
+   "sel": 15161234,
+   "name": "numberWithDouble:"
+  },
+  {
+   "slot": 15221520,
+   "sel": 15161252,
+   "name": "numberWithLongLong:"
+  },
+  {
+   "slot": 15221528,
+   "sel": 15161272,
+   "name": "objCType"
+  },
+  {
+   "slot": 15221536,
+   "sel": 15161281,
+   "name": "object"
+  },
+  {
+   "slot": 15221544,
+   "sel": 15161288,
+   "name": "objectAtIndexedSubscript:"
+  },
+  {
+   "slot": 15221552,
+   "sel": 15161314,
+   "name": "objectForInfoDictionaryKey:"
+  },
+  {
+   "slot": 15221560,
+   "sel": 15161342,
+   "name": "objectForKey:"
+  },
+  {
+   "slot": 15221568,
+   "sel": 15161356,
+   "name": "objectForKeyedSubscript:"
+  },
+  {
+   "slot": 15221576,
+   "sel": 15161381,
+   "name": "observeOnQueue:completion:error:"
+  },
+  {
+   "slot": 15221584,
+   "sel": 15161414,
+   "name": "operatingSystemVersion"
+  },
+  {
+   "slot": 15221592,
+   "sel": 15161437,
+   "name": "path"
+  },
+  {
+   "slot": 15221600,
+   "sel": 15161442,
+   "name": "pathExtension"
+  },
+  {
+   "slot": 15221608,
+   "sel": 15161540,
+   "name": "physicalMemory"
+  },
+  {
+   "slot": 15221616,
+   "sel": 15161555,
+   "name": "presentViewController:animated:completion:"
+  },
+  {
+   "slot": 15221624,
+   "sel": 15161598,
+   "name": "presentedViewController"
+  },
+  {
+   "slot": 15221632,
+   "sel": 15161622,
+   "name": "presentingViewController"
+  },
+  {
+   "slot": 15221640,
+   "sel": 15161647,
+   "name": "pressed:"
+  },
+  {
+   "slot": 15221648,
+   "sel": 15161656,
+   "name": "processInfo"
+  },
+  {
+   "slot": 15221656,
+   "sel": 15161668,
+   "name": "processName"
+  },
+  {
+   "slot": 15221664,
+   "sel": 15161680,
+   "name": "processorCount"
+  },
+  {
+   "slot": 15221672,
+   "sel": 15161695,
+   "name": "propertyListWithData:options:format:error:"
+  },
+  {
+   "slot": 15221680,
+   "sel": 15161738,
+   "name": "rangeOfString:"
+  },
+  {
+   "slot": 15221688,
+   "sel": 15161753,
+   "name": "rangeOfString:options:"
+  },
+  {
+   "slot": 15221696,
+   "sel": 15161776,
+   "name": "redirect"
+  },
+  {
+   "slot": 15221704,
+   "sel": 15161785,
+   "name": "removeObjectAtIndex:"
+  },
+  {
+   "slot": 15221712,
+   "sel": 15161806,
+   "name": "removeObjectForKey:"
+  },
+  {
+   "slot": 15221720,
+   "sel": 15161865,
+   "name": "rootViewController"
+  },
+  {
+   "slot": 15221728,
+   "sel": 15161884,
+   "name": "selectedViewController"
+  },
+  {
+   "slot": 15221736,
+   "sel": 15161912,
+   "name": "setCancelsTouchesInView:"
+  },
+  {
+   "slot": 15221744,
+   "sel": 15161937,
+   "name": "setDelaysTouchesBegan:"
+  },
+  {
+   "slot": 15221752,
+   "sel": 15161960,
+   "name": "setDelaysTouchesEnded:"
+  },
+  {
+   "slot": 15221760,
+   "sel": 15161983,
+   "name": "setDelegate:"
+  },
+  {
+   "slot": 15221768,
+   "sel": 15161996,
+   "name": "setMinimumPressDuration:"
+  },
+  {
+   "slot": 15221776,
+   "sel": 15162021,
+   "name": "setNumberOfTouchesRequired:"
+  },
+  {
+   "slot": 15221784,
+   "sel": 15162049,
+   "name": "setObject:forKeyedSubscript:"
+  },
+  {
+   "slot": 15221792,
+   "sel": 15162078,
+   "name": "setString:"
+  },
+  {
+   "slot": 15221800,
+   "sel": 15162089,
+   "name": "sharedApplication"
+  },
+  {
+   "slot": 15221808,
+   "sel": 15162107,
+   "name": "shieldFields"
+  },
+  {
+   "slot": 15221816,
+   "sel": 15162120,
+   "name": "state"
+  },
+  {
+   "slot": 15221824,
+   "sel": 15162126,
+   "name": "status"
+  },
+  {
+   "slot": 15221832,
+   "sel": 15159070,
+   "name": "stringByAppendingPathComponent:"
+  },
+  {
+   "slot": 15221840,
+   "sel": 15162133,
+   "name": "stringByAppendingString:"
+  },
+  {
+   "slot": 15221848,
+   "sel": 15162158,
+   "name": "stringByDeletingLastPathComponent"
+  },
+  {
+   "slot": 15221856,
+   "sel": 15158827,
+   "name": "stringByResolvingSymlinksInPath"
+  },
+  {
+   "slot": 15221864,
+   "sel": 15162192,
+   "name": "stringByStandardizingPath"
+  },
+  {
+   "slot": 15221872,
+   "sel": 15162218,
+   "name": "stringWithFileSystemRepresentation:length:"
+  },
+  {
+   "slot": 15221880,
+   "sel": 15162261,
+   "name": "stringWithFormat:"
+  },
+  {
+   "slot": 15221888,
+   "sel": 15162279,
+   "name": "stringWithUTF8String:"
+  },
+  {
+   "slot": 15221896,
+   "sel": 15162301,
+   "name": "substringFromIndex:"
+  },
+  {
+   "slot": 15221904,
+   "sel": 15162321,
+   "name": "substringToIndex:"
+  },
+  {
+   "slot": 15221912,
+   "sel": 15162350,
+   "name": "systemUptime"
+  },
+  {
+   "slot": 15221920,
+   "sel": 15162363,
+   "name": "unlock"
+  },
+  {
+   "slot": 15221928,
+   "sel": 15162370,
+   "name": "unsignedLongLongValue"
+  },
+  {
+   "slot": 15221936,
+   "sel": 15162392,
+   "name": "uploadTotal"
+  },
+  {
+   "slot": 15221944,
+   "sel": 15162404,
+   "name": "uploadedBytes"
+  },
+  {
+   "slot": 15221952,
+   "sel": 15162418,
+   "name": "userInfo"
+  },
+  {
+   "slot": 15221960,
+   "sel": 15162427,
+   "name": "view"
+  },
+  {
+   "slot": 15221968,
+   "sel": 15162432,
+   "name": "visibleViewController"
+  },
+  {
+   "slot": 15221976,
+   "sel": 15162454,
+   "name": "window"
+  },
+  {
+   "slot": 15221984,
+   "sel": 15162461,
+   "name": "windowLevel"
+  },
+  {
+   "slot": 15221992,
+   "sel": 15159131,
+   "name": "windows"
+  }
+ ],
+ "classrefs": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  15222344,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  15222424,
+  15222584,
+  15222504,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  15222704,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "cfstrings": [
+  {
+   "va": 15217496,
+   "flags": 1992,
+   "chars": 14568712,
+   "len": 0,
+   "value": null
+  },
+  {
+   "va": 15217528,
+   "flags": 1992,
+   "chars": 14568473,
+   "len": 32,
+   "value": "㐶昴㠲戴㤷㘵㡣㙢搸慡㠴ㅤ㤹扢愴㝥㤀㘸昴㘳敤㕥㌵㈸㐶捤㜹㘰〱㙥㔳挴"
+  }
+ ],
+ "methnames": [
+  [
+   15158662,
+   "_status"
+  ],
+  [
+   15158670,
+   ".cxx_destruct"
+  ],
+  [
+   15158684,
+   "attempt"
+  ],
+  [
+   15158692,
+   "T@\"NSString\",R,C"
+  ],
+  [
+   15158709,
+   "copyShieldValue"
+  ],
+  [
+   15158725,
+   "TQ,R"
+  ],
+  [
+   15158730,
+   "downloadedBytes"
+  ],
+  [
+   15158746,
+   "TQ,R,N,V_downloadedBytes"
+  ],
+  [
+   15158771,
+   "new"
+  ],
+  [
+   15158775,
+   "TQ,R,N,V_uploadedBytes"
+  ],
+  [
+   15158798,
+   "release"
+  ],
+  [
+   15158806,
+   "Tq,R,N,V_uploadTotal"
+  ],
+  [
+   15158827,
+   "stringByResolvingSymlinksInPath"
+  ],
+  [
+   15158859,
+   "URLByAppendingPathComponent:isDirectory:"
+  ],
+  [
+   15158900,
+   ".cxx_construct"
+  ],
+  [
+   15158915,
+   "activationState"
+  ],
+  [
+   15158931,
+   "T#,R"
+  ],
+  [
+   15158936,
+   "connectedScenes"
+  ],
+  [
+   15158952,
+   "T@\"NSString\",R,C,N,V_status"
+  ],
+  [
+   15158980,
+   "dealloc"
+  ],
+  [
+   15158988,
+   "TQ,R,N,V_attempt"
+  ],
+  [
+   15159005,
+   "isProxy"
+  ],
+  [
+   15159013,
+   "TQ,R,N,V_redirect"
+  ],
+  [
+   15159031,
+   "numberWithBool:"
+  ],
+  [
+   15159047,
+   "Tq,R,N,V_downloadTotal"
+  ],
+  [
+   15159070,
+   "stringByAppendingPathComponent:"
+  ],
+  [
+   15159102,
+   "URLByAppendingPathComponent:"
+  ],
+  [
+   15159131,
+   "windows"
+  ],
+  [
+   15159139,
+   "URLByDeletingLastPathComponent"
+  ],
+  [
+   15159170,
+   "UTF8String"
+  ],
+  [
+   15159181,
+   "UUID"
+  ],
+  [
+   15159186,
+   "UUIDString"
+  ],
+  [
+   15159197,
+   "_attempt"
+  ],
+  [
+   15159206,
+   "_downloadTotal"
+  ],
+  [
+   15159221,
+   "_downloadedBytes"
+  ],
+  [
+   15159238,
+   "_redirect"
+  ],
+  [
+   15159248,
+   "_shieldValue"
+  ],
+  [
+   15159261,
+   "_subscription"
+  ],
+  [
+   15159275,
+   "_task"
+  ],
+  [
+   15159281,
+   "_uploadTotal"
+  ],
+  [
+   15159294,
+   "_uploadedBytes"
+  ],
+  [
+   15159309,
+   "actionWithTitle:style:handler:"
+  ],
+  [
+   15159340,
+   "activeProcessorCount"
+  ],
+  [
+   15159361,
+   "addAction:"
+  ],
+  [
+   15159372,
+   "addEntriesFromDictionary:"
+  ],
+  [
+   15159398,
+   "addGestureRecognizer:"
+  ],
+  [
+   15159420,
+   "addObject:"
+  ],
+  [
+   15159431,
+   "addObserverForName:object:queue:usingBlock:"
+  ],
+  [
+   15159475,
+   "alertControllerWithTitle:message:preferredStyle:"
+  ],
+  [
+   15159524,
+   "appendBytes:length:"
+  ],
+  [
+   15159544,
+   "array"
+  ],
+  [
+   15159550,
+   "arrayWithCapacity:"
+  ],
+  [
+   15159569,
+   "arrayWithObjects:count:"
+  ],
+  [
+   15159593,
+   "autorelease"
+  ],
+  [
+   15159605,
+   "boolValue"
+  ],
+  [
+   15159615,
+   "bundleIdentifier"
+  ],
+  [
+   15159632,
+   "bundlePath"
+  ],
+  [
+   15159643,
+   "bytes"
+  ],
+  [
+   15159649,
+   "cancel"
+  ],
+  [
+   15159656,
+   "characterAtIndex:"
+  ],
+  [
+   15159674,
+   "class"
+  ],
+  [
+   15159680,
+   "code"
+  ],
+  [
+   15159685,
+   "componentsSeparatedByString:"
+  ],
+  [
+   15159714,
+   "conformsToProtocol:"
+  ],
+  [
+   15159734,
+   "containerURLForSecurityApplicationGroupIdentifier:"
+  ],
+  [
+   15159785,
+   "copy"
+  ],
+  [
+   15159790,
+   "count"
+  ],
+  [
+   15159796,
+   "countByEnumeratingWithState:objects:count:"
+  ],
+  [
+   15159839,
+   "createDirectoryAtURL:withIntermediateDirectories:attributes:error:"
+  ],
+  [
+   15159906,
+   "data"
+  ],
+  [
+   15159911,
+   "dataUsingEncoding:"
+  ],
+  [
+   15159930,
+   "dataWithBytes:length:"
+  ],
+  [
+   15159952,
+   "dataWithPropertyList:format:options:error:"
+  ],
+  [
+   15159995,
+   "debugDescription"
+  ],
+  [
+   15160012,
+   "defaultCenter"
+  ],
+  [
+   15160026,
+   "defaultManager"
+  ],
+  [
+   15160041,
+   "delegate"
+  ],
+  [
+   15160050,
+   "description"
+  ],
+  [
+   15160062,
+   "dictionary"
+  ],
+  [
+   15160073,
+   "dictionaryWithCapacity:"
+  ],
+  [
+   15160097,
+   "dictionaryWithObjects:forKeys:count:"
+  ],
+  [
+   15160134,
+   "domain"
+  ],
+  [
+   15160141,
+   "doubleValue"
+  ],
+  [
+   15160153,
+   "downloadTotal"
+  ],
+  [
+   15160167,
+   "errorWithDomain:code:userInfo:"
+  ],
+  [
+   15160198,
+   "executablePath"
+  ],
+  [
+   15160213,
+   "fileSystemRepresentation"
+  ],
+  [
+   15160238,
+   "fileURLWithPath:isDirectory:"
+  ],
+  [
+   15160267,
+   "firstObject"
+  ],
+  [
+   15160279,
+   "generalPasteboard"
+  ],
+  [
+   15160297,
+   "gestureRecognizer:shouldBeRequiredToFailByGestureRecognizer:"
+  ],
+  [
+   15160358,
+   "gestureRecognizer:shouldReceiveEvent:"
+  ],
+  [
+   15160396,
+   "gestureRecognizer:shouldReceivePress:"
+  ],
+  [
+   15160434,
+   "gestureRecognizer:shouldReceiveTouch:"
+  ],
+  [
+   15160472,
+   "gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:"
+  ],
+  [
+   15160542,
+   "gestureRecognizer:shouldRequireFailureOfGestureRecognizer:"
+  ],
+  [
+   15160601,
+   "gestureRecognizerShouldBegin:"
+  ],
+  [
+   15160631,
+   "gestureRecognizers"
+  ],
+  [
+   15160650,
+   "getCharacters:range:"
+  ],
+  [
+   15160671,
+   "hasPrefix:"
+  ],
+  [
+   15160682,
+   "hasSuffix:"
+  ],
+  [
+   15160693,
+   "hash"
+  ],
+  [
+   15160698,
+   "init"
+  ],
+  [
+   15160703,
+   "initWithBytes:length:encoding:"
+  ],
+  [
+   15160734,
+   "initWithCharacters:length:"
+  ],
+  [
+   15160761,
+   "initWithDomain:code:userInfo:"
+  ],
+  [
+   15160791,
+   "initWithProgress:queue:intervalMilliseconds:handler:error:"
+  ],
+  [
+   15160850,
+   "initWithShieldObject:error:"
+  ],
+  [
+   15160878,
+   "initWithShieldValue:"
+  ],
+  [
+   15160899,
+   "initWithSnapshot:"
+  ],
+  [
+   15160917,
+   "initWithTarget:action:"
+  ],
+  [
+   15160940,
+   "initWithUTF8String:"
+  ],
+  [
+   15160960,
+   "isAbsolutePath"
+  ],
+  [
+   15160975,
+   "isBeingDismissed"
+  ],
+  [
+   15160992,
+   "isBeingPresented"
+  ],
+  [
+   15161009,
+   "isEqual:"
+  ],
+  [
+   15161018,
+   "isEqualToData:"
+  ],
+  [
+   15161033,
+   "isEqualToString:"
+  ],
+  [
+   15161050,
+   "isHidden"
+  ],
+  [
+   15161059,
+   "isKeyWindow"
+  ],
+  [
+   15161071,
+   "isKindOfClass:"
+  ],
+  [
+   15161086,
+   "isMemberOfClass:"
+  ],
+  [
+   15161103,
+   "lastPathComponent"
+  ],
+  [
+   15161121,
+   "length"
+  ],
+  [
+   15161128,
+   "lengthOfBytesUsingEncoding:"
+  ],
+  [
+   15161156,
+   "localizedDescription"
+  ],
+  [
+   15161177,
+   "lock"
+  ],
+  [
+   15161182,
+   "longLongValue"
+  ],
+  [
+   15161196,
+   "mainBundle"
+  ],
+  [
+   15161207,
+   "mainQueue"
+  ],
+  [
+   15161217,
+   "mutableCopy"
+  ],
+  [
+   15161229,
+   "null"
+  ],
+  [
+   15161234,
+   "numberWithDouble:"
+  ],
+  [
+   15161252,
+   "numberWithLongLong:"
+  ],
+  [
+   15161272,
+   "objCType"
+  ],
+  [
+   15161281,
+   "object"
+  ],
+  [
+   15161288,
+   "objectAtIndexedSubscript:"
+  ],
+  [
+   15161314,
+   "objectForInfoDictionaryKey:"
+  ],
+  [
+   15161342,
+   "objectForKey:"
+  ],
+  [
+   15161356,
+   "objectForKeyedSubscript:"
+  ],
+  [
+   15161381,
+   "observeOnQueue:completion:error:"
+  ],
+  [
+   15161414,
+   "operatingSystemVersion"
+  ],
+  [
+   15161437,
+   "path"
+  ],
+  [
+   15161442,
+   "pathExtension"
+  ],
+  [
+   15161456,
+   "performSelector:"
+  ],
+  [
+   15161473,
+   "performSelector:withObject:"
+  ],
+  [
+   15161501,
+   "performSelector:withObject:withObject:"
+  ],
+  [
+   15161540,
+   "physicalMemory"
+  ],
+  [
+   15161555,
+   "presentViewController:animated:completion:"
+  ],
+  [
+   15161598,
+   "presentedViewController"
+  ],
+  [
+   15161622,
+   "presentingViewController"
+  ],
+  [
+   15161647,
+   "pressed:"
+  ],
+  [
+   15161656,
+   "processInfo"
+  ],
+  [
+   15161668,
+   "processName"
+  ],
+  [
+   15161680,
+   "processorCount"
+  ],
+  [
+   15161695,
+   "propertyListWithData:options:format:error:"
+  ],
+  [
+   15161738,
+   "rangeOfString:"
+  ],
+  [
+   15161753,
+   "rangeOfString:options:"
+  ],
+  [
+   15161776,
+   "redirect"
+  ],
+  [
+   15161785,
+   "removeObjectAtIndex:"
+  ],
+  [
+   15161806,
+   "removeObjectForKey:"
+  ],
+  [
+   15161826,
+   "respondsToSelector:"
+  ],
+  [
+   15161846,
+   "retain"
+  ],
+  [
+   15161853,
+   "retainCount"
+  ],
+  [
+   15161865,
+   "rootViewController"
+  ],
+  [
+   15161884,
+   "selectedViewController"
+  ],
+  [
+   15161907,
+   "self"
+  ],
+  [
+   15161912,
+   "setCancelsTouchesInView:"
+  ],
+  [
+   15161937,
+   "setDelaysTouchesBegan:"
+  ],
+  [
+   15161960,
+   "setDelaysTouchesEnded:"
+  ],
+  [
+   15161983,
+   "setDelegate:"
+  ],
+  [
+   15161996,
+   "setMinimumPressDuration:"
+  ],
+  [
+   15162021,
+   "setNumberOfTouchesRequired:"
+  ],
+  [
+   15162049,
+   "setObject:forKeyedSubscript:"
+  ],
+  [
+   15162078,
+   "setString:"
+  ],
+  [
+   15162089,
+   "sharedApplication"
+  ],
+  [
+   15162107,
+   "shieldFields"
+  ],
+  [
+   15162120,
+   "state"
+  ],
+  [
+   15162126,
+   "status"
+  ],
+  [
+   15162133,
+   "stringByAppendingString:"
+  ],
+  [
+   15162158,
+   "stringByDeletingLastPathComponent"
+  ],
+  [
+   15162192,
+   "stringByStandardizingPath"
+  ],
+  [
+   15162218,
+   "stringWithFileSystemRepresentation:length:"
+  ],
+  [
+   15162261,
+   "stringWithFormat:"
+  ],
+  [
+   15162279,
+   "stringWithUTF8String:"
+  ],
+  [
+   15162301,
+   "substringFromIndex:"
+  ],
+  [
+   15162321,
+   "substringToIndex:"
+  ],
+  [
+   15162339,
+   "superclass"
+  ],
+  [
+   15162350,
+   "systemUptime"
+  ],
+  [
+   15162363,
+   "unlock"
+  ],
+  [
+   15162370,
+   "unsignedLongLongValue"
+  ],
+  [
+   15162392,
+   "uploadTotal"
+  ],
+  [
+   15162404,
+   "uploadedBytes"
+  ],
+  [
+   15162418,
+   "userInfo"
+  ],
+  [
+   15162427,
+   "view"
+  ],
+  [
+   15162432,
+   "visibleViewController"
+  ],
+  [
+   15162454,
+   "window"
+  ],
+  [
+   15162461,
+   "windowLevel"
+  ],
+  [
+   15162473,
+   "zone"
+  ]
+ ],
+ "classnames": [
+  [
+   15158512,
+   "ASShieldObject"
+  ],
+  [
+   15158527,
+   "ASShieldRecord"
+  ],
+  [
+   15158542,
+   "NSObject"
+  ],
+  [
+   15158551,
+   "ASAsyncTask"
+  ],
+  [
+   15158564,
+   "ASHttpProgress"
+  ],
+  [
+   15158579,
+   "a"
+  ],
+  [
+   15158581,
+   "ASHttpProgressSubscription"
+  ],
+  [
+   15158608,
+   "BBTokenResetGestureTarget"
+  ],
+  [
+   15158634,
+   "UIGestureRecognizerDelegate"
+  ]
+ ],
+ "protocols": []
+}
