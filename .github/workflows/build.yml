@@ -85,15 +85,19 @@ jobs:
           sudo install -m755 /tmp/ldid-src/ldid /usr/local/bin/ldid
           ldid -h 2>&1 | head -3 || true
 
-      - name: 安装 iOS SDK（15.6 优先，回退 16.5 / 15.0）
+      - name: 安装 iOS SDK（theos/sdks 是目录，sparse checkout 只取一个）
         run: |
           set -euo pipefail
           mkdir -p "$THEOS/sdks"
+          rm -rf /tmp/sdks
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
+          cd /tmp/sdks
           got=""
           for v in 15.6 16.5 16.4 15.0; do
-            url="https://github.com/theos/sdks/raw/master/iPhoneOS${v}.sdk.tar.gz"
-            if curl -fsSL --retry 3 -o /tmp/sdk.tar.gz "$url"; then
-              tar -xzf /tmp/sdk.tar.gz -C "$THEOS/sdks" && got="$v" && break
+            if git sparse-checkout set "iPhoneOS${v}.sdk" >/dev/null 2>&1 && [ -d "iPhoneOS${v}.sdk" ]; then
+              cp -a "iPhoneOS${v}.sdk" "$THEOS/sdks/"
+              got="$v"
+              break
             fi
           done
           test -n "$got" || { echo "::error::没有可用的 iOS SDK"; exit 1; }
