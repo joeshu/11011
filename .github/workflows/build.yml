@@ -161,11 +161,20 @@ jobs:
           # 造符号链接把系统 clang/lld 等映射进去。
           BinDir="$THEOS/toolchain/linux/iphone/bin"
           mkdir -p "$BinDir"
-          for tool in clang clang++ ld ld.lld ld64.lld lld llvm-nm nm llvm-ar ar strip lipo; do
+          for tool in clang clang++ nm ar strip lipo; do
             p=$(command -v "$tool" 2>/dev/null) || continue
             ln -sf "$p" "$BinDir/$tool"
             echo "  $tool → $p"
           done
+          # 链接器：ld64.lld 是 Mach-O 链接器（不是 ld.lld/ELF）
+          # clang -fuse-ld=lld 会找 ld.lld，所以我们把 ld.lld 指向 ld64.lld
+          ld64=$(command -v ld64.lld 2>/dev/null) || ld64=$(command -v ld.lld 2>/dev/null)
+          if [ -n "$ld64" ]; then
+            ln -sf "$ld64" "$BinDir/ld.lld"
+            ln -sf "$ld64" "$BinDir/ld64.lld"
+            ln -sf "$ld64" "$BinDir/ld"
+            echo "  ld.lld / ld64.lld / ld → $ld64"
+          fi
           # ldid（代码签名）Linux 上没有，造一个 no-op stub
           cat > "$BinDir/ldid" <<'STUB'
           #!/bin/bash
