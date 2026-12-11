@@ -62,7 +62,9 @@ long bb_device_boot_time(void)                                  // 0xf20d80
 {
     long bt = BBSysctlBootTime();
     if (bt > 0) return bt;
-    return (long)(time(NULL) - (time_t)bb_device_uptime());
+    // kern.boottime 在正常 iOS 设备上一定可用；如果不可用，返回 0 而不是用
+    // systemUptime 近似（systemUptime 是 Mach 绝对时间，休眠不递增，与 wall-clock 不同步）。
+    return 0;
 }
 
 double bb_time_now(void) { return [[NSDate date] timeIntervalSince1970]; }        // 0xf20cfb

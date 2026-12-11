@@ -40,6 +40,8 @@
 
 @interface NSHTTPURLResponse : NSURLResponse
 @property (readonly, copy) NSDictionary *allHeaderFields;
+@property (readonly) long long expectedContentLength;
+@property (readonly) NSInteger statusCode;
 - (NSString *)valueForHTTPHeaderField:(NSString *)field;
 @end
 

@@ -27,10 +27,10 @@ static NSString *const kKeyRet4    = @"ret4";      // ← 2.2.1 新增
 typedef NS_ENUM(int, BBAppRuleGroup) {
     BBAppRuleGroupNone    = 0,
     BBAppRuleGroupPayload = 1,
-    BBAppRuleGroupRet1    = 1,
-    BBAppRuleGroupRet2    = 2,
-    BBAppRuleGroupRet3    = 3,
-    BBAppRuleGroupRet4    = 4,
+    BBAppRuleGroupRet1    = 2,
+    BBAppRuleGroupRet2    = 3,
+    BBAppRuleGroupRet3    = 4,
+    BBAppRuleGroupRet4    = 5,
 };
 
 // 对应 0xbf0d30 的 `ldr w8,[x21,#0x18]; cmp w8,#8`

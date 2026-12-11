@@ -9,9 +9,8 @@
 #   _CFLAGS     → 所有文件（不能放 -std=c++17，否则 .m/.xm 会报 invalid std）
 #   _CCFLAGS    → .c/.cc/.cpp
 #   _OBJCFLAGS  → .m/.mm（Logos 生成的 .mm 也算这里）
-#   _LOGOSFLAGS → 只给 Logos 预处理器，不要塞 -c 之类的编译器参数
 
-ARCHS = arm64 arm64e
+ARCHS = arm64
 TARGET = iphoneos:15.0
 INSTALL_TARGET_PROCESSES = SpringBoard
 

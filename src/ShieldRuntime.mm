@@ -84,6 +84,9 @@ id bb_shield_module_member(shield::Module *m, NSString *name)
 }
 
 // ------------------------------------------------------------------ 反调试 / 反注入
+// 样本证据：sysctl(P_TRACED) ×2（构造器 + 周期检查）
+//   注：hw.optional.breakpoint 在所有 ARM64 设备上都返回 1（CPU 支持硬件断点），
+//   不能当反调试判定——原样用的是 P_TRACED，不是这个。
 static BOOL bb_is_debugged(void)
 {
     int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, 0 };
@@ -92,11 +95,6 @@ static BOOL bb_is_debugged(void)
     size_t size = sizeof(info);
     if (sysctl(mib, 4, &info, &size, nullptr, 0) != 0) return NO;
     if (info.kp_proc.p_flag & P_TRACED) return YES;
-
-    int brk = 0, brkSize = sizeof(brk);
-    if (sysctlbyname("hw.optional.breakpoint", &brk, (size_t *)&brkSize, nullptr, 0) == 0 && brk) {
-        return YES;
-    }
     return NO;
 }
 
@@ -118,9 +116,23 @@ static void bb_on_image_added(const struct mach_header *mh, intptr_t slide)
     }
 }
 
+// 镜像卸载回调（原样也有 remove_image 注册）
+static void bb_on_image_removed(const struct mach_header *mh, intptr_t slide)
+{
+    (void)slide;
+    Dl_info dli = {};
+    if (dladdr((const void *)mh, &dli) && dli.dli_fname) {
+        NSString *path = @(dli.dli_fname);
+        if (gModuleEpoch) {
+            [gModuleEpoch removeObjectForKey:path];
+        }
+    }
+}
+
 extern "C" void bb_install_image_watchdog(void)
 {
     _dyld_register_func_for_add_image(bb_on_image_added);
+    _dyld_register_func_for_remove_image(bb_on_image_removed);
 }
 
 // ------------------------------------------------------------------ 反调试：线程扫描

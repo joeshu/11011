@@ -73,7 +73,12 @@ std::shared_ptr<Object> Object::makeMap()
 
 const std::string &Object::asString() const
 {
-    if (kind != AS_KIND_STRING) throw LanguageFailure("optional is absent");
+    // 样本报错串分三种：
+    //   "optional is absent" → Optional 字段访问但值不存在（kind=OPTIONAL 且 present=false）
+    //   "invalid"            → 类型不匹配（例如把 INT 当 STRING 取）
+    //   "record schema mismatch" → record 字段校验失败
+    if (kind == AS_KIND_OPTIONAL && !present) throw LanguageFailure("optional is absent");
+    if (kind != AS_KIND_STRING) throw LanguageFailure("invalid");
     return s;
 }
 

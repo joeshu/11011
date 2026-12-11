@@ -293,10 +293,17 @@ BOOL bb_http_download_resume(NSString *url, NSString *dstPath, id progress, NSEr
     __block NSData *chunk = nil;
     __block NSError *err = nil;
     __block BOOL done = NO;
+    __block NSInteger respStatus = 0;
+    __block long long respTotal = 0;
     dispatch_semaphore_t sem = dispatch_semaphore_create(0);
     [[[NSURLSession sharedSession] dataTaskWithRequest:req
                                     completionHandler:^(NSData *d, NSURLResponse *r, NSError *e) {
         chunk = d; err = e; done = YES;
+        if ([r isKindOfClass:[NSHTTPURLResponse class]]) {
+            NSHTTPURLResponse *hr = (NSHTTPURLResponse *)r;
+            respStatus = hr.statusCode;
+            respTotal = [hr expectedContentLength];
+        }
         dispatch_semaphore_signal(sem);
     }] resume];
     dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(120 * NSEC_PER_SEC)));
@@ -318,8 +325,12 @@ BOOL bb_http_download_resume(NSString *url, NSString *dstPath, id progress, NSEr
         [(ASHttpProgress *)progress setStatus:@"running"];
     }
 
-    // 全部下完 → rename 成正式文件（.as-fs-XXXXXXXX.tmp 原子写在 FS.mm 里）
-    if ([chunk length] == 0 || buf.length > 0) {
+    // 全部下完 → chunk 为空（416/空响应）或 total ≥ expectedContentLength
+    // 原来的 `buf.length > 0` 几乎永远为真，导致第一次收到数据就误判完成
+    BOOL complete = ([chunk length] == 0) ||
+                    (respStatus == 416) ||
+                    (respTotal > 0 && (long long)buf.length >= respTotal);
+    if (complete) {
         [[NSFileManager defaultManager] removeItemAtPath:dstPath error:NULL];
         BOOL ok = [[NSFileManager defaultManager] moveItemAtPath:partPath toPath:dstPath error:NULL];
         if (ok) [[NSFileManager defaultManager] removeItemAtPath:metaPath error:NULL];

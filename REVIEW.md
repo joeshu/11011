@@ -86,6 +86,25 @@ python -X utf8 tools\clang_check.py --object   # 再往后一步：真出 .o（�
 另外修掉一个**测试自身的假失败**：`token_parity_test.py` / `e2e_test.py` 原来按 base64 **字符**翻转来验证篡改检测，
 但末位字符的填充位不参与解码 →「改了等于没改」，签名照样通过 → CI 偶发红。改为**翻转 payload 字节**后重编码，确定性失败。
 
+## 1.7 第二轮审核（保真度差距修复）
+
+| # | 文件 | 问题 | 后果 | 修法 |
+|---|---|---|---|---|
+| 27 | `BBTweak.plist` | 只注入 `com.apple.springboard`，但 tweak 需要 hook 目标 App | tweak 在目标 App 里根本不加载 | 改成 `com.apple.UIKit.CoreApplication`（UIKit 全量注入） |
+| 28 | `ASValue.cpp` | `asString()` 在类型不匹配时抛 `"optional is absent"` | 报错串语义错误——`optional is absent` 是 Optional 访问失败，类型不匹配应抛 `"invalid"` | 拆成两种情况：Optional+!present → `"optional is absent"`；非 STRING → `"invalid"` |
+| 29 | `NativeAPI.mm` | `http_request`/`http_send` 把 config map 的 method 和 url 都取 `a[0]` | HTTP 请求方法与 URL 完全错乱 | 改为 `BBShieldObjectToDict(a[0])` 把 shield map 展平成 NSDictionary，新增 `BBShieldObjectToObjC`/`BBShieldObjectToDict` |
+| 30 | `NativeAPI.mm` | 所有 `apple_keychain_*` 和 `apple_plist_*` 函数把 handle 传成 `nil` | keychain/plist 操作必然失败（query dict 里 service/account 全 nil） | 新建 `BBRegisterHandle`/`BBLookupHandle` 全局 handle 注册表；`open` 返回 ID 字符串，其余函数按 ID 查回真实 handle |
+| 31 | `AppRules.mm` | `BBAppRuleGroupPayload=1` 和 `BBAppRuleGroupRet1=1` 枚举值碰撞 | payload 和 ret1 命中后返回值相同，下游无法区分 | 改为 Payload=1/Ret1=2/Ret2=3/Ret3=4/Ret4=5（无碰撞） |
+| 32 | `Http.mm` | `download_resume` 完成判定 `buf.length > 0` 几乎永远为真 | 第一次收到任意数据就误判下载完成并 rename | 改为 `chunk length==0 || respStatus==416 || buf.length >= expectedContentLength`，新增 `respStatus`/`respTotal` 捕获 |
+| 33 | `ShieldRuntime.mm` | `hw.optional.breakpoint` 在所有 ARM64 设备上返回 1 | 反调试检查在所有真机上永久触发 → `startup_error` | 删除该检查；原样用的是 `sysctl(P_TRACED) ×2`，不是这个 |
+| 34 | `ShieldRuntime.mm` | 只注册 `_dyld_register_func_for_add_image`，缺 remove_image | 镜像卸载时模块表不清理 | 补 `bb_on_image_removed` 回调 + `_dyld_register_func_for_remove_image` 注册 |
+| 35 | `Device.mm` | `boot_time` fallback 用 `time(NULL) - systemUptime` | `systemUptime` 是 Mach 绝对时间（休眠不递增），结果偏大 | `kern.boottime` 不可用时返回 0，不用 uptime 近似 |
+| 36 | `Makefile` | `ARCHS = arm64 arm64e` 与 control `iphoneos-arm64` 不一致；注释提及不存在的 `_LOGOSFLAGS` | 打包架构不匹配；误导 | 改为 `ARCHS = arm64`；删掉 `_LOGOSFLAGS` 注释行 |
+
+mock SDK 补两个声明：`NSHTTPURLResponse.expectedContentLength`/`statusCode` 和 `_dyld_register_func_for_remove_image`。
+
+**验证**：`clang_check.py --object` 16/16 0 错 0 警 16 个 `.o`；`selfcheck.py` 0；`makefile_check.py` 16/16；`token_parity_test.py` 500/500。
+
 ---
 
 ## 2. 为缩差距补上的结构（原先缺的组件）
