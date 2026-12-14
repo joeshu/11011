@@ -49,6 +49,9 @@ jobs:
       - name: 激活链路端到端（起服务 → 激活 → discovery → 吊销 → 篡改）
         run: python tools/e2e_test.py
 
+      - name: StoreKit 收据 ASN.1/PKCS#7 解析对拍（与 StoreKit2Bridge.mm 同算法）
+        run: python tools/storekit_receipt_test.py
+
   # =============================================================== 2. 真编译：arm64 iOS dylib + deb
   # 用 clang + iOS SDK + ld64.lld 在 Linux 上交叉编译（Theos 在另设的 theos job 里跑）。
   dylib:
