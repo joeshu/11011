@@ -19,6 +19,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/message.h>
+#import <objc/runtime.h>
 
 #import "include/BBTweak.h"
 #import "include/BBInternal.h"
@@ -119,22 +120,6 @@ static NSString *BBHookStateName(BBHookState s)
         case BBHookStateBridgeError:     return @"桥接错误";
     }
     return @"未知";
-}
-
-static UIViewController *BBHostViewController(void)
-{
-    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-        UIWindowScene *ws = (UIWindowScene *)scene;
-        for (UIWindow *w in ws.windows) {
-            if (w.isKeyWindow) return w.rootViewController;
-        }
-    }
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    UIWindow *kw = [UIApplication sharedApplication].keyWindow;
-#pragma clang diagnostic pop
-    return kw.rootViewController;
 }
 
 static UIWindowScene *BBCurrentWindowScene(void)

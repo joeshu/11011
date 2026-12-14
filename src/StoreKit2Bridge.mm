@@ -25,6 +25,8 @@
 #import <StoreKit/StoreKit.h>
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
+#import <objc/message.h>
+#import <objc/runtime.h>
 
 #import "include/BBStoreKit.h"
 

@@ -51,9 +51,11 @@ BBTweak_FILES = Tweak.xm \
 #
 BB_HAS_SWIFT ?= 0
 
-BBTweak_CFLAGS     = -Iinclude -O2 -fvisibility=hidden -Wno-deprecated-declarations -DBB_HAS_SWIFT=$(BB_HAS_SWIFT)
-BBTweak_CCFLAGS    = -std=c++17 -Iinclude -O2 -Wno-deprecated-declarations
-BBTweak_OBJCFLAGS  = -fobjc-arc -std=c++17 -Iinclude -Wno-deprecated-declarations -DBB_HAS_SWIFT=$(BB_HAS_SWIFT)
+BBTweak_CFLAGS     = -Iinclude -O2 -fvisibility=hidden -Wno-deprecated-declarations \
+                     -Wno-unused-function -Wno-unused-parameter -DBB_HAS_SWIFT=$(BB_HAS_SWIFT)
+BBTweak_CCFLAGS    = -std=c++17 -Iinclude -O2 -Wno-deprecated-declarations -Wno-unused-function
+BBTweak_OBJCFLAGS  = -fobjc-arc -std=c++17 -Iinclude -Wno-deprecated-declarations \
+                     -Wno-unused-function -Wno-unused-parameter -DBB_HAS_SWIFT=$(BB_HAS_SWIFT)
 BBTweak_LDFLAGS    = -fuse-ld=lld -Wno-deprecated-declarations
 BBTweak_FRAMEWORKS = Foundation UIKit Security CoreFoundation SystemConfiguration StoreKit
 BBTweak_LIBRARIES  = z
