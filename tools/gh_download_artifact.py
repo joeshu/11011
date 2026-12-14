@@ -9,19 +9,27 @@ import json
 import zipfile
 import io
 
-TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
-if not TOKEN:
-    # 兼容：早期把 token 值当变量名导出的写法（值 = 变量名本身）
+def _find_token():
+    for k in ("GITHUB_TOKEN", "GH_TOKEN"):
+        if os.environ.get(k):
+            return os.environ[k]
+    # 本机注入形式：环境变量的「值」就是 token（变量名随机）
+    for name, val in os.environ.items():
+        if val.startswith("github_pat_") and len(val) > 40:
+            return val
+    # 兼容：变量名本身是 token
     for k in os.environ:
-        if k.startswith("github_pat_"):
-            TOKEN = k
-            break
-if not TOKEN:
-    # 从 tools/.gh_token 读（本地文件，不入库）
-    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".gh_token")
-    if os.path.exists(_p):
-        with open(_p, "r", encoding="utf-8") as f:
-            TOKEN = f.read().strip()
+        if k.startswith("github_pat_") and len(k) > 40:
+            return k
+    # 本地文件（不入库）
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".gh_token")
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    return ""
+
+
+TOKEN = _find_token()
 
 OWNER = "joeshu"
 REPO = "11011"
