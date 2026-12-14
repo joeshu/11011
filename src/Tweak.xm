@@ -15,6 +15,8 @@
 #import <UIKit/UIKit.h>
 #import "include/BBTweak.h"
 #import "include/BBInternal.h"
+#import "include/BBConfigUI.h"
+#import "include/BBXPC.h"
 
 %ctor {
     @autoreleasepool {
@@ -28,10 +30,18 @@
         // ③ UI + 授权（主线程）
         dispatch_async(dispatch_get_main_queue(), ^{
             bb_install_ui();
+            bb_config_install_gestures();      // 摇一摇 → 配置窗口
             [[BBRuntime shared] startup];
 
-            // ④ 轮询：远程激活/吊销后无需重装即可生效（verify_http_ / discovery_http_）
+            // ④ 跨进程控制通道（libxpc 优先，CFMessagePort 兜底）
+            //    原版用 Mach MIG（_NDR_record）与外部进程对话，这里是同层替代。
+            bb_xpc_start_default(nil);
+
+            // ⑤ 轮询：远程激活/吊销后无需重装即可生效（verify_http_ / discovery_http_）
             bb_activation_keepalive(300.0);
+
+            bb_log_append(@"[boot] BBTweak 2.2.1 up, xpc=%@, storekit=%@",
+                          bb_xpc_channel(), @"see BBStoreKit");
         });
     }
 }

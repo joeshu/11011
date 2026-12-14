@@ -30,6 +30,8 @@
 #import "include/BBTweak.h"
 #import "include/BBInternal.h"
 #import "include/ShieldCrypto.h"
+#import "include/BBStoreKit.h"
+#import "include/BBConfigUI.h"
 #include "include/ShieldRuntime.h"
 
 NSString *const BBErrorDomain = @"AIShield";
@@ -244,12 +246,33 @@ static BOOL bb_scan_threads_for_breakpoints(void)
 - (BOOL)authorizeWithReceipt:(NSData *)receipt
 {
     // 样本：sandboxReceipt + StoreKit 2（Transaction / VerificationResult）
-    if (receipt.length == 0) return NO;
-    // StoreKit 2 需要在 Swift 侧拿 Transaction.all / VerificationResult；
-    // 这里只做"收据存在且未过期"的最小判定，并在日志里标注需要接 Swift 桥。
-    NSLog(@"[BBTweak] sandboxReceipt present (%lu bytes) —— 需要接 StoreKit2 校验",
-          (unsigned long)receipt.length);
-    return NO;
+    // 实现见 StoreKit2Bridge.mm：
+    //   · BB_HAS_SWIFT=0 → ObjC 路径：appStoreReceiptURL + PKCS#7/ASN.1 解析 + SecTrust
+    //   · BB_HAS_SWIFT=1 → Swift 路径：Transaction.all + VerificationResult
+    NSError *err = nil;
+    BBStoreKitResult *r = nil;
+
+    if (receipt.length > 0) {
+        // 调用方给了收据（例如从外部/沙箱拿到的 sandboxReceipt）→ 直接解析这份
+        r = bb_storekit_parse_receipt(receipt, &err);
+    } else {
+        // 没给 → 走当前 bundle 的真实收据
+        r = bb_storekit_validate_receipt(&err);
+    }
+
+    bb_log_append(@"[receipt] impl=%@ status=%d verified=%d tx=%lu detail=%@",
+                  bb_storekit_impl(), (int)r.status, (int)r.verified,
+                  (unsigned long)r.transactions.count, r.detail ?: @"");
+
+    if (r.status != BBStoreKitStatusOK) {
+        NSLog(@"[BBTweak] receipt rejected: status=%d %@", (int)r.status, r.detail);
+        return NO;
+    }
+
+    // 收据有效 → 授予 verified 并装 hook
+    self.authState = BBAuthStateVerified;
+    [self installHooksIfAuthorized];
+    return YES;
 }
 
 - (void)installHooksIfAuthorized

@@ -17,6 +17,8 @@
 #import <UIKit/UIKit.h>
 #import "include/BBTweak.h"
 #import "include/BBInternal.h"
+#import "include/BBConfigUI.h"
+#import "include/BBStoreKit.h"
 
 static BBTokenResetGestureTarget *gTarget;
 static NSMutableArray<UILongPressGestureRecognizer *> *gGestures;
@@ -58,6 +60,29 @@ void bb_show_machine_code_alert(void)
                                          handler:^(UIAlertAction *a) {
         (void)a;
         [UIPasteboard generalPasteboard].string = raw;       // 0xc3f8e0
+    }]];
+    [ac addAction:[UIAlertAction actionWithTitle:@"打开配置"
+                                           style:UIAlertActionStyleDefault
+                                         handler:^(UIAlertAction *a) {
+        (void)a;
+        bb_config_show();                                    // ConfigUI.mm 的 TabBar 界面
+    }]];
+    [ac addAction:[UIAlertAction actionWithTitle:@"刷新收据"
+                                           style:UIAlertActionStyleDefault
+                                         handler:^(UIAlertAction *a) {
+        (void)a;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            NSError *err = nil;
+            BBStoreKitResult *r = bb_storekit_validate_receipt(&err);
+            bb_log_append(@"[UI] 收据 status=%d verified=%d %@",
+                          (int)r.status, (int)r.verified, r.detail ?: @"");
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (r.status == BBStoreKitStatusOK) {
+                    [[BBRuntime shared] updateAuthState:BBAuthStateVerified];
+                    [[BBRuntime shared] installHooksIfAuthorized];
+                }
+            });
+        });
     }]];
     [ac addAction:[UIAlertAction actionWithTitle:@"重新校验授权"
                                            style:UIAlertActionStyleDefault
