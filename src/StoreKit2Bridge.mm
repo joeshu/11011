@@ -383,10 +383,16 @@ static BOOL BBVerifyCertificateChain(NSArray<NSData *> *certDERs, NSString **why
         CFErrorRef err = NULL;
         BOOL ok = SecTrustEvaluateWithError(trust, &err) ? YES : NO;
         if (!ok && why) {
-            *why = err ? [NSString stringWithFormat:@"证书链校验失败: %@",
-                          (__bridge_transfer NSError *)err]
-                       : @"证书链校验失败";
-            if (err) CFRelease(err);
+            if (err) {
+                // __bridge_transfer 把所有权交给 ARC——不要再 CFRelease，否则双重释放
+                *why = [NSString stringWithFormat:@"证书链校验失败: %@",
+                        (__bridge_transfer NSError *)err];
+            } else {
+                *why = @"证书链校验失败";
+            }
+        } else if (err) {
+            // why==NULL 时 err 仍需手动释放，否则泄漏
+            CFRelease(err);
         }
         CFRelease(trust);
     } else {

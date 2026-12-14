@@ -49,9 +49,13 @@ void bb_log_append(NSString *fmt, ...)
     NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:ap];
     va_end(ap);
 
-    NSDateFormatter *df = nil;
-    df = [NSDateFormatter new];
-    df.dateFormat = @"HH:mm:ss.SSS";
+    // 缓存 NSDateFormatter（每次 new 太贵——bb_log_append 会被频繁调用）
+    static NSDateFormatter *df = nil;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        df = [NSDateFormatter new];
+        df.dateFormat = @"HH:mm:ss.SSS";
+    });
     NSString *line = [NSString stringWithFormat:@"[%@] %@", [df stringFromDate:[NSDate date]], msg];
 
     BBLogInitIfNeeded();

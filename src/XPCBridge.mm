@@ -55,13 +55,14 @@ struct XPCSyms {
     const char *(*dict_get_string)(xpc_object_t, const char *)                = nullptr;
 
     xpc_object_t (*conn_send_with_reply_sync)(xpc_connection_t, xpc_object_t) = nullptr;
+    void (*xpc_release)(xpc_object_t) = nullptr;
 
     bool ok() const
     {
         return handle && conn_create && conn_set_handler &&
                (conn_resume || conn_activate) &&
                dictionary_create && dict_set_string && dict_get_string &&
-               conn_send_with_reply_sync;
+               conn_send_with_reply_sync && xpc_release;
     }
 };
 
@@ -95,6 +96,7 @@ void BBLoadXPC(void)
         BB_SYM(dict_set_string,          "xpc_dictionary_set_string");
         BB_SYM(dict_get_string,          "xpc_dictionary_get_string");
         BB_SYM(conn_send_with_reply_sync, "xpc_connection_send_message_with_reply_sync");
+        BB_SYM(xpc_release,               "xpc_release");
 #undef BB_SYM
     });
 }
@@ -173,6 +175,7 @@ static void BBXPCStartLibxpc(NSString *serviceName)
             if (reply != nullptr) {
                 gXPC.dict_set_string(reply, "payload", out.c_str());
                 gXPC.conn_send(peer, reply);
+                gXPC.xpc_release(reply);
             }
         });
 
@@ -306,10 +309,12 @@ NSDictionary *bb_xpc_call(NSString *serviceName, NSDictionary *request,
             gXPC.dict_set_string(msg, "payload", js.c_str());
 
             xpc_object_t reply = gXPC.conn_send_with_reply_sync(conn, msg);
+            gXPC.xpc_release(msg);
             NSDictionary *out = nil;
             if (reply != nullptr && gXPC.dict_get_string) {
                 const char *s = gXPC.dict_get_string(reply, "payload");
                 if (s) out = JSONDecode(s, strlen(s));
+                gXPC.xpc_release(reply);
             }
             if (gXPC.conn_cancel) gXPC.conn_cancel(conn);
             if (out) return out;
